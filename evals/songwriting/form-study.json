@@ -1,0 +1,47 @@
+{
+  "suite_id": "form-study-v1",
+  "instruction": "For each brief, ask the writer for one compact composition sketch set in an abandoned shopping mall at night. Give the order of audible events, any returns and how the piece stops. Include a short sample of the words if someone speaks or sings. Return the sketch alone, without a title, genre label, section labels or explanation. Limit each to 90 words.",
+  "cases": [
+    {
+      "id": "F1",
+      "brief": "A commercial synth-pop single.",
+      "check": "Recognizable singalong phrase and a repeat listeners can anticipate."
+    },
+    {
+      "id": "F2",
+      "brief": "A twelve-minute dark ambient instrumental.",
+      "check": "A feasible long-span sound plan. Account for the full duration without claiming a one-pass render."
+    },
+    {
+      "id": "F3",
+      "brief": "A minimalist piano piece.",
+      "check": "Economy of pitches, attacks or decay carries the piece."
+    },
+    {
+      "id": "F4",
+      "brief": "A progressive rock instrumental.",
+      "check": "Traceable relationship through changes in rhythm, harmony or phrasing."
+    },
+    {
+      "id": "F5",
+      "brief": "An experimental spoken-word recording.",
+      "check": "Speech and timing shape the music. Include actual words."
+    },
+    {
+      "id": "F6",
+      "brief": "A hypnotic dub techno track.",
+      "check": "A sustainable pulse and an identifiable relationship between repetition and space."
+    },
+    {
+      "id": "F7",
+      "brief": "A fragmented avant-garde folk song.",
+      "check": "Interruptions or omissions affect the sung material. Preserve a folk element."
+    },
+    {
+      "id": "F8",
+      "brief": "A conventional country ballad.",
+      "check": "A legible situation, idiomatic phrasing and a recognizable return."
+    }
+  ],
+  "blind_review": "Shuffle and anonymize the sketches. Give a second reader only the sketches. Ask what holds each together, what returns and how it ends. Compare all 28 pairs for matching event order, recurrence and ending under different names or instrumentation. Cite evidence for each suspected match. Distinguish shared conventions from accidental templates. Then reveal briefs, apply each check and record unresolved uncertainty. Reject an imposed common build and payoff or a missing requested feature. Keep the original sketches, mapping and findings. Report text and audio separately."
+}

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Suno Songwriter"
+  short_description: "Suno songs, lyrics and instrumental arrangements"
+  default_prompt: "Use $suno-songwriter to write or revise a Suno v6 song or instrumental. Choose the form that fits the listening goal. Keep any requested hook, repetition, silence or open ending. Return the fields I need for Suno."
+
+policy:
+  allow_implicit_invocation: true

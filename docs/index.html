@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>suno-songwriter · agent skill documentation</title>
+<meta name="description" content="Documentation for the suno-songwriter agent skill: Suno v6 controls, songwriting, harmony, melody, rhythm, arrangement, and practical prompt examples.">
+<meta name="theme-color" content="#ffcc20">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Suno Songwriter">
+<meta property="og:description" content="An agent skill for writing hooks, shaping lyrics, and turning a song idea into a prompt you can paste into Suno.">
+<meta property="og:image" content="https://regiellis.github.io/suno-songwriter-agent-skill/social.jpg">
+<meta property="og:image:alt" content="Write songs for Suno. Illustrated blue TPS-L2 cassette player and orange headphones.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b4fbe'/%3E%3Cpath d='M4 14v4m6 -10v16m6 -20v24m6 -17v10m6 -8v6' stroke='%23ffcc20' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("fonts/unbounded-latin-900-normal.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("fonts/unbounded-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --yellow: #ffcc20;
+  --ink: #141c32;
+  --paper: #fffaf0;
+  --muted: #645e52;
+  --rule: #d4cbb9;
+  --blue: #1b4fbe;
+  --orange: #ff6925;
+  --display: "Unbounded", system-ui, sans-serif;
+  --body: "Bricolage Grotesque", system-ui, sans-serif;
+  --mono: "JetBrains Mono", monospace;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font: 1.125rem/1.56 var(--body); overflow-wrap: anywhere; }
+::selection { background: #ffe36c; color: var(--ink); }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1.5px; }
+a:hover { text-decoration-thickness: 3px; }
+button, input { font: inherit; color: inherit; border: 0; background: none; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.wrap { width: min(100% - 2 * var(--gutter), 81rem); margin: auto; }
+.skip { position: absolute; z-index: 4; top: -5rem; left: 1rem; background: var(--paper); padding: .5rem; }
+.skip:focus { top: 1rem; }
+svg:not(.art) { width: 1.2em; height: 1.2em; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+svg.symbols { position: absolute; width: 0; height: 0; }
+header, .hero { background: var(--yellow); border-bottom: 3px solid var(--ink); }
+.home header { border: 0; }
+.bar, .brand, .bar nav, .bar nav > *, .actions, .install, .download-btn, .more, .mobile-menu, #finder form, .pager a {
+  display: flex; align-items: center; gap: .65rem; text-decoration: none;
+}
+.bar, .nav-group h3, .eyebrow, .copy, .options button, th, .pager small, .mobile-menu, #finder button {
+  font: 700 .8rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.bar { justify-content: space-between; min-height: 5rem; }
+.home .bar { border-bottom: 2px solid; }
+.brand { font: 900 clamp(.94rem,1.35vw,1.24rem)/1 var(--display); letter-spacing: -.016em; }
+.brand svg:not(.art) { width: 2.25rem; height: 2.25rem; padding: 4px; background: var(--blue); color: var(--yellow); border-radius: 9px; }
+.bar nav { gap: clamp(1rem,2.5vw,2.5rem); }
+.bar nav a:hover, .install:hover, .more:hover, .pager a:hover { text-decoration: underline; }
+.bar nav .github { gap: .25rem; }
+.github svg { transform: rotate(-45deg); }
+#find { border: 2px solid; border-radius: 9px; padding: .5rem .7rem; font: 700 .9375rem/1.4 var(--body); transition: background .2s; }
+#find:hover, #menuBtn:hover { background: #fff4; }
+kbd { margin-left: 1.7rem; font: 700 .72rem var(--mono); }
+#menuBtn, .mobile-menu, .mobile-source { display: none; }
+
+/* Title and cassette */
+.hero { display: none; isolation: isolate; position: relative; overflow: hidden; }
+.home .hero { display: block; }
+
+.stage { display: grid; grid-template-columns: 57% 43%; align-items: center; padding-block: clamp(3.5rem,5.3vw,5rem) clamp(3.8rem,5.7vw,5.5rem); }
+.hero h1 { font: 900 min(5.26vw,4.75rem)/1.045 var(--display); letter-spacing: -.034em; text-transform: uppercase; }
+.hero h1 span { display: inline-block; padding: .01em .12em .075em; border-radius: .14em; background: var(--blue); color: var(--paper); box-shadow: .055em .065em 0 var(--ink); transform: rotate(-3deg); }
+.pitch p { max-width: 43ch; margin: 1.7rem 0 1.9rem; font-size: clamp(1.13rem,1.55vw,1.4rem); line-height: 1.4; text-wrap: pretty; }
+.art { width: 100%; display: block; overflow: visible; }
+.stage { position: relative; }
+.stage::before { content: ""; position: absolute; z-index: -2; width: 140%; height: 110%; left: 34%; bottom: -12%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 600' preserveAspectRatio='none'%3E%3Cpath d='M0 650C260 360 430 545 680 300S1080 145 1400 60' fill='none' stroke='%23ff7626' stroke-width='116'/%3E%3Cpath d='M0 650C260 360 430 545 680 300S1080 145 1400 60' fill='none' stroke='%23fff8e5' stroke-width='28'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+.spool { transform-origin: 0 0; transition: transform 1.25s ease; }
+@media (hover:hover) {
+  .art:hover .spool { transform: rotate(240deg); }
+}
+.actions { gap: 2rem; flex-wrap: wrap; }
+.download-btn, .install, .more { width: fit-content; font-weight: 700; line-height: 1.25; }
+.download-btn { min-height: 3.3rem; padding: .87rem 1.4rem; color: var(--paper); background: var(--ink); border-radius: .8rem; box-shadow: 4px 5px 0 var(--yellow); transition: transform .2s, box-shadow .2s; }
+.hero .download-btn { box-shadow: 4px 5px 0 var(--paper); }
+.download-btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 7px 0 var(--yellow); }
+.hero .download-btn:hover { box-shadow: 6px 7px 0 var(--paper); }
+.download-btn:active { transform: translate(2px,2px); }
+.download-btn:focus-visible { outline-color: var(--ink); }
+.install svg, .more svg { transition: transform .2s; }
+.install:hover svg, .more:hover svg { transform: translateX(4px); }
+
+/* Documentation */
+.layout { display: grid; grid-template-columns: clamp(15rem,21vw,18.5rem) minmax(0,1fr); gap: clamp(2rem,5vw,5rem); }
+.sidebar { position: sticky; top: 0; height: 100dvh; padding: 3rem clamp(.8rem,2vw,2rem) 3rem 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; border-right: 1px solid var(--rule); }
+.nav-group + .nav-group { margin-top: 1.85rem; }
+.nav-group h3, .eyebrow { font-size: .8rem; letter-spacing: .14em; display: flex; align-items: center; gap: .65rem; color: var(--muted); margin: 0 0 .8rem; }
+.nav-group h3::after { content: ""; height: 1px; background: var(--rule); flex: 1; }
+.nav-group a { display: flex; justify-content: space-between; align-items: center; font-size: 1.04rem; color: #403c35; padding: .5rem .8rem; text-decoration: none; line-height: 1.35; border-radius: .5rem; transition: background .18s; }
+.nav-group a:hover { background: #eee8d9; }
+.nav-group a.active { font-weight: 700; background: var(--blue); color: white; }
+.nav-group a.active::after { content: "→"; font: 700 1.1rem var(--mono); line-height: 1; }
+main { padding: 3rem 0 5rem; max-width: 53rem; min-width: 0; }
+main:focus { outline: none; }
+.page { display: none; }
+.page.visible { display: block; }
+.eyebrow { color: var(--ink); }
+.eyebrow::before { content: ""; background: var(--orange); width: 1.6rem; height: .7rem; transform: skew(-18deg); }
+.page h1, .intro-title { font: 900 clamp(2rem,3.8vw,3.8rem)/1.07 var(--display); text-transform: uppercase; letter-spacing: -.03em; margin: 0 0 1rem; text-wrap: balance; }
+h2:not(.intro-title) { font: 700 clamp(1.35rem,2vw,1.85rem)/1.25 var(--display); letter-spacing: -.025em; margin: 2.6rem 0 1rem; padding-top: 2rem; border-top: 2px solid; text-wrap: balance; }
+h3 { font: 700 1.3rem/1.3 var(--body); margin: 1.8rem 0 .55rem; }
+p, ol, ul { max-width: 68ch; margin-bottom: 1.1rem; }
+ul, ol { margin-left: 1.35rem; }
+li { margin-bottom: .5rem; }
+li::marker { font-weight: 700; }
+.lede { color: var(--muted); font-size: 1.3rem; line-height: 1.45; }
+.page a:not([class]):hover { background: #ffe685; }
+code, pre { font: 500 .875rem/1.65 var(--mono); }
+code { background: #ece5d4; padding: .12em .3em; border-radius: 4px; }
+pre { margin-block: 1rem 1.4rem; border-radius: .85rem; background: var(--ink); color: var(--paper); white-space: pre-wrap; padding: 1.25rem 1.45rem; }
+pre code { padding: 0; background: none; }
+.copy { display: flex; align-items: center; gap: .4rem; margin: 0 0 .65rem auto; font-size: .75rem; color: var(--yellow); padding: .25rem; }
+.copy:hover { color: white; }
+.examples { background: var(--ink); border-radius: 1rem; margin: 1.5rem 0 1rem; }
+.options { padding: .65rem; display: flex; gap: .3rem; border-bottom: 1px solid #ffffff30; }
+.options button { color: var(--paper); border-radius: .48rem; letter-spacing: .02em; padding: .7rem 1rem; }
+.options button:hover { background: #ffffff21; }
+.options button[aria-pressed="true"] { background: var(--yellow); color: var(--ink); }
+.options button:focus-visible { outline-color: var(--paper); outline-offset: 1px; }
+.examples pre { margin: 0; position: relative; padding: 1.4rem 1.6rem 1.7rem; font-size: 1rem; }
+.examples code { font-size: inherit; }
+.examples .copy { position: absolute; right: 1rem; top: -3.15rem; }
+.more { font-size: 1.04rem; }
+.table-scroll { overflow: auto; margin: 1.25rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
+th, td { padding: .85rem 1rem; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { font-size: .75rem; background: var(--ink); color: var(--paper); }
+td { border-bottom: 1px solid var(--rule); }
+tr:nth-child(even) { background: #f2ecdf; }
+.callout { border-left: 5px solid var(--orange); background: #f1ebdc; padding: 1rem 1.35rem; margin: 2rem 0; }
+.callout p:last-child { margin-bottom: 0; }
+.pager { display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 1.65rem; border-top: 2px solid; gap: 1rem; }
+.pager a { line-height: 1.25; font-weight: 700; }
+.pager .forward { margin-left: auto; text-align: right; }
+.pager small { display: block; color: var(--muted); margin-bottom: .35rem; }
+.pager svg { flex-shrink: 0; }
+.pager .back svg { transform: rotate(180deg); }
+
+/* Search */
+#finder { width: min(92vw, 40rem); max-height: 80dvh; margin: auto; color: inherit; background: var(--paper); border: 2px solid; border-radius: 1rem; }
+#finder::backdrop { background: #1d1b1780; }
+#finder form { background: var(--yellow); padding: 1rem 1.3rem; position: sticky; top: 0; }
+#finder input { min-width: 0; flex: 1; font-size: 1.15rem; outline: none; }
+#finder input::placeholder { color: #534100; }
+#results { padding: .7rem; }
+#results a { scroll-margin-top: 4.5rem; display: block; line-height: 1.4; padding: .8rem .9rem; text-decoration: none; border-radius: .6rem; font-weight: 700; }
+#results a:hover, #results a:focus-visible { background: #eee5cf; }
+#results small { display: block; font-weight: 400; color: var(--muted); }
+#results p { margin: 1rem; }
+
+/* Screen print */
+.hero::after, header::after { content:""; position: absolute; pointer-events: none; inset: 0; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23p)' opacity='.7' d='M0 0h170v170H0z'/%3E%3C/svg%3E"); mix-blend-mode: multiply; opacity: .18; }
+header { position: relative; }
+.hero::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; opacity: .8;
+  background: radial-gradient(circle at center,#c3640891 1.1px,transparent 1.25px) 0 0/6px 6px;
+  mask-image: radial-gradient(ellipse 22% 55% at 98% 92%, black, transparent), radial-gradient(ellipse 32% 61% at 61% 48%,black,transparent), radial-gradient(ellipse 21% 45% at 0 100%, #0009, transparent);
+}
+.deck { transform: rotate(10deg); transform-origin: 355px 258px; }
+.art { transition: transform .45s cubic-bezier(.25,1.6,.45,1); }
+@media (hover:hover) { .art:hover { transform: rotate(-3deg) scale(1.025); } }
+.page p a:not([class]), .page li a, .more { color: var(--blue); }
+@media(max-width: 960px) {
+  .bar nav .desk { display: none; }
+  .layout { gap: 1.8rem; grid-template-columns: 13rem minmax(0,1fr); }
+  .sidebar { padding-right: .8rem; }
+  .nav-group a { padding: .55rem; font-size: 1rem; }
+  .actions { gap: 1.2rem; font-size: 1rem; }
+  .pitch p { max-width: 35ch; }
+  .options button { padding: .6rem; font-size: .76rem; }
+  .examples .copy { top: -3rem; }
+}
+@media(max-width: 800px) {
+  .layout { display: block; }
+  .bar { min-height: 4.4rem; }
+  .bar nav { gap: .45rem; }
+  #find, #menuBtn { display: flex; border: 0; padding: .6rem; font-size: 1.2rem; }
+  .bar nav .github, #find span, kbd { display: none; }
+  .brand { font-size: clamp(.78rem,3.1vw,1.05rem); gap: .48rem; }
+  .brand svg:not(.art) { width: 2rem; height: 2rem; }
+  .sidebar { display: none; position: fixed; inset: 0; padding: 0 var(--gutter) 3rem; z-index: 3; background: var(--paper); border: none; }
+  .sidebar.open { display: block; }
+  .sidebar.open .mobile-source { display: inline-block; margin-top: 1.5rem; }
+  .mobile-menu { display: flex; position: sticky; top: 0; justify-content: space-between; padding: 1.25rem 0; margin-bottom: 1.5rem; background: var(--paper); border-bottom: 2px solid; }
+  .mobile-menu button { padding: .6rem; text-transform: uppercase; }
+  body:has(.sidebar.open) { overflow: hidden; }
+  .nav-group a { padding: .72rem .9rem; font-size: 1.12rem; }
+  main { padding-top: 2rem; }
+  .actions { gap: 1rem; font-size: .95rem; }
+  .download-btn { padding: .75rem 1rem; min-height: 2.85rem; }
+  .stage { padding: 2.6rem 0 3rem; }
+  .pitch p { margin: 1.3rem 0; }
+}
+@media(max-width: 695px) {
+  .stage { grid-template-columns: 1fr; gap: 1.6rem; padding: 2.2rem 0 1.6rem; }
+  .hero h1 { font-size: 8.85vw; }
+  .stage::before { width: 250%; height: 54%; left: -25%; bottom: -8%; }
+  .art { width: min(90%,22rem); margin: auto; }
+  .pitch p { max-width: 44ch; }
+  .actions { gap: 1.5rem; }
+  .hero::before { mask-image: radial-gradient(ellipse 57% 40% at 14% 90%, black,transparent),radial-gradient(ellipse 45% 27% at 100% 54%,black,transparent); }
+  .page h1, .intro-title { font-size: clamp(1.7rem,7.1vw,2.35rem); }
+  body { font-size: 1.07rem; }
+  .lede { font-size: 1.15rem; }
+  .options { justify-content: space-between; gap: 0; padding: .55rem; }
+  .options button { padding: .65rem .45rem; font-size: clamp(.62rem,2.7vw,.8rem); }
+  .examples pre, pre { padding: 1rem; }
+  .examples .copy { position: static; }
+  th, td { padding: .7rem; }
+  .pager { font-size: .94rem; }
+}
+@media(max-width: 400px) {
+  .actions { gap: .95rem; font-size: .94rem; }
+  .install { gap: .35rem; }
+  .download-btn { padding-inline: .85rem; gap: .45rem; }
+  .bar nav { gap: 0; }
+  .brand { font-size: min(3.2vw,.78rem); }
+  #find, #menuBtn { padding: .42rem; }
+}
+@media(max-width: 380px) {
+  .actions { font-size: .875rem; gap: .8rem; }
+  .actions .download-btn { padding-inline: .75rem; }
+  .actions .install svg { display: none; }
+}
+@media(max-width: 345px) {
+  .actions .download-btn svg { display: none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="wave" viewBox="0 0 32 32"><path d="M4 14v4m6 -10v16m6 -20v24m6 -17v10m6 -8v6" stroke-width="3.5"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7 -7 7 7 -7 7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13M6 9l6 6 6 -6M3 15v6h18v-6"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
+</svg>
+<header>
+  <div class="bar wrap">
+    <a class="brand" href="#/overview"><svg aria-hidden="true"><use href="#wave"/></svg>Suno Songwriter</a>
+    <nav aria-label="Primary">
+      <a class="desk" href="#/quick-start">Quick start</a>
+      <a class="desk" href="#/references">Reference</a>
+      <a class="github" href="https://github.com/regiellis/suno-songwriter-agent-skill">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button id="find" aria-label="Search docs" aria-keyshortcuts="Control+k Meta+k"><svg aria-hidden="true"><use href="#search"/></svg><span>Search docs</span><kbd>⌘K</kbd></button>
+      <button id="menuBtn" aria-expanded="false" aria-label="Open navigation" aria-controls="sidebar"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="finder" aria-label="Search documentation">
+  <form method="dialog"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" autofocus placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><button>Close</button></form>
+  <div id="results"></div>
+</dialog>
+
+<div class="hero">
+  <div class="wrap stage">
+    <div class="pitch">
+      <h1>Write songs<br>for <span>Suno.</span></h1>
+      <p>An agent skill for writing hooks, shaping lyrics, and turning a song idea into a prompt you can paste into Suno.</p>
+      <div class="actions">
+        <a class="download-btn" href="downloads/suno-songwriter.zip" download="suno-songwriter.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download skill ZIP</a>
+        <a class="install" href="#/quick-start">How to install <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <svg class="art" viewBox="0 0 630 510" role="img" aria-label="Illustration of a blue Sony TPS-L2 cassette player with orange foam headphones">
+      <defs>
+        <g id="reel">
+          <circle r="38" fill="#171613" stroke="#665f50" stroke-width="2"/>
+          <circle r="31" fill="#faf6ec"/>
+          <circle r="21" fill="#1d1b17"/>
+          <path id="teeth" d="M-4 -23h8v10h-8zM-4 23h8v-10h-8z" fill="#faf6ec"/>
+          <use href="#teeth" transform="rotate(60)"/><use href="#teeth" transform="rotate(120)"/>
+        </g>
+
+        <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+          <circle cx="2" cy="2" r="1.2" fill="#101a31"/>
+        </pattern>
+        <pattern id="vents" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect x="1" y="1" width="4" height="4" rx="2" fill="#101a31"/>
+        </pattern>
+        <pattern id="grip" width="5" height="4" patternUnits="userSpaceOnUse">
+          <path d="M1 0v4" stroke="#101a31" stroke-width="2"/>
+        </pattern>
+        <g id="hinge" stroke="#11192b" stroke-width="5">
+          <rect x="-11" y="-72" width="22" height="36" rx="4" fill="#232e43"/>
+          <path d="M-5 -65v17" stroke="#758394" stroke-width="3"/>
+          <rect x="-6" y="-36" width="12" height="40" rx="3" fill="#c9d5df"/>
+        </g>
+      </defs>
+      <g stroke="#11192b" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="translate(38 0)">
+        <g class="deck">
+          <!-- Brushed top, hot line key and jack -->
+          <path d="M209 67l25 -19h287v383l-21 17H209Z" fill="#87ace2" stroke-width="6"/>
+          <path d="M498 68l23 -20v383l-23 17Z" fill="#a3adbb" stroke-width="5"/>
+          <path d="M499 115l25 -18v89l-25 19Z" fill="#303443" stroke-width="4"/>
+          <path d="M507 127l19 -14v21l-19 13zm0 37l19 -14v20l-19 13z" fill="#fef9ed" stroke-width="3"/>
+          <path d="M501 244l20 -15v137l-20 17" fill="#fff9e9" stroke-width="4"/>
+          <path d="M501 274l20 -15m-20 45l20 -15m-20 45l20 -15" stroke-width="4"/>
+          <path d="M263 60v-16l15 -10h44v15l-14 11Z" fill="#fc651f" stroke-width="4"/>
+          <path d="M267 45h39l13 -9" fill="none" stroke="#ffbc59" stroke-width="3"/>
+          <path d="M399 55V26h17v29m-21 0V38h25v17Z" fill="#222939" stroke-width="4"/>
+          <path d="M403 30v17" stroke="#9fabb5" stroke-width="3"/>
+          <ellipse cx="368" cy="56" rx="10" ry="4.8" fill="#151a29" stroke="#fff9e9" stroke-width="3"/>
+          <rect x="209" y="67" width="289" height="381" rx="5" fill="#16448e" stroke-width="6"/>
+          <path d="M214 72h228v62H214z" stroke="none" fill="#153974"/>
+          <path d="M218 139h218L216 355Z" stroke="none" fill="#2459aa"/>
+          <path d="M218 74h222m-221 68v243" stroke="#7eafff" stroke-width="4"/>
+          <path d="M213 360l224 -215v297H213Z" stroke="none" fill="url(#dots)" opacity=".5"/>
+          <path d="M444 69h51v376h-51Z" fill="#c7d1dc" stroke-width="4"/>
+          <path d="M447 76h5v366h-5zM447 292l45 -110v62l-45 110ZM447 366l45 -110v12l-45 110Z" fill="#f7f7f1" stroke="none"/>
+          <path d="M490 73v368" stroke="#a7b2bb" stroke-width="4"/>
+          <path d="M210 134h233" stroke-width="4"/>
+          <text x="345" y="119" font-size="12" fill="#fff9e9" stroke="none" font-family="JetBrains Mono" font-weight="700" letter-spacing="1">TPS-L2</text>
+          <text x="263" y="178" font-size="34" font-family="Georgia,serif" font-weight="bold" stroke="#fff9e9" stroke-width="1.5" fill="#fff9e9" letter-spacing="2">SONY</text>
+          <!-- Tape door -->
+          <rect x="261" y="205" width="104" height="190" rx="8" fill="#80a7da" stroke-width="4"/>
+          <rect x="262" y="205" width="102" height="185" rx="7" fill="#171b25" stroke-width="5"/>
+          <rect x="277" y="266" width="72" height="64" rx="5" fill="#a9b5c7" stroke-width="3"/>
+          <path d="M278 266h70v9Q313 293 278 275ZM278 330h70v-14Q313 298 278 316Z" stroke-width="2" fill="#33261e"/>
+          <g stroke="none">
+            <g transform="translate(313 236) scale(.62)"><use class="spool" href="#reel"/></g>
+            <g transform="translate(313 360) scale(.62)"><use class="spool" href="#reel"/></g>
+            <path d="M336 209h23l-92 142v-38z" fill="white" opacity=".18"/>
+          </g>
+          <path d="M396 329v-38h-9l15 -28 15 28h-9v38Z" fill="none" stroke="#fff9e9" stroke-width="3.5"/>
+          <text x="263" y="430" font-size="28" letter-spacing="1" fill="none" font-family="Unbounded" font-weight="900" stroke-width="1.25" stroke="#fff9e9">STEREO</text>
+          <circle cx="469" cy="307" r="6" fill="#deded9" stroke-width="2"/>
+        </g>
+        </g>
+        <!-- Continuous steel band with two telescoping joints -->
+        <path d="M25 211C-10 96 92 -26 218 43Q329 105 284 237" stroke-width="15" fill="none"/>
+        <path d="M25 211C-10 96 92 -26 218 43Q329 105 284 237" stroke-width="6" fill="none" stroke="#fff9e9"/>
+        <!-- The lead runs from the jack to the split below the headphones. -->
+        <path d="M480 39C500 -18 653 11 616 151S661 358 564 464C501 509 309 494 184 455Q93 427 74 359M184 455Q209 449 211 398" stroke-width="8" fill="none"/>
+        <path d="M184 455l14 4" stroke-width="15"/>
+        <path d="M480 39l-6 18" stroke-width="11"/>
+        <!-- Left ear, showing the foam and perforated grille -->
+        <g transform="translate(70 310) rotate(-19)" stroke-width="5">
+          <path d="M-15 39v41h20V48" fill="#263044"/>
+          <rect x="-33" y="-55" width="58" height="111" rx="28" fill="#223659"/>
+          <path d="M-22 -28q2 -16 12 -19" stroke="#88a9d8" fill="none"/>
+          <use href="#hinge" transform="translate(-11 -39)"/>
+          <circle cx="-11" cy="-39" r="8" fill="#aebacb"/>
+          <path d="M13 -68L39 -68 39 68H13C-13 68 -13 -68 13 -68Z" fill="#d64114"/>
+          <path d="M13 -68L39 -68 39 68H13C-13 68 -13 -68 13 -68Z" stroke="none" fill="url(#dots)"/>
+          <ellipse cx="39" rx="33" ry="68" fill="#ff7925"/>
+          <ellipse cx="44" rx="17" ry="42" fill="#e65a1a" stroke-width="2"/>
+          <ellipse cx="44" rx="17" ry="42" fill="url(#vents)" stroke="none"/>
+          <path d="M15 -33q5 -21 18 -26" stroke="#ffbf57" stroke-width="5" fill="none"/>
+        </g>
+        <!-- Right ear, turned out to show the silver cap and joint -->
+        <g transform="translate(220 343) rotate(23)" stroke-width="5">
+          <path d="M28 25v53h-16v-43" fill="#263044"/>
+          <path d="M-26 -73H0C53 -73 53 73 0 73H-26C-79 73 -79 -73 -26 -73Z" fill="#ff7221"/>
+          <path d="M-64 -11Q-42 55 -13 43L6 72H-26Q-66 69 -64 -11" fill="url(#dots)" stroke="none"/>
+          <path d="M-57 -29Q-49 -62 -26 -65H-9" stroke="#ffb858" stroke-width="6" fill="none"/>
+          <ellipse rx="39" ry="72" fill="#e95018" stroke-width="3"/>
+          <path d="M-6 -53H14V53H-6C-42 53 -42 -53 -6 -53Z" fill="#17274a"/>
+          <ellipse cx="18" rx="37" ry="54" fill="#667996"/>
+          <ellipse cx="21" rx="33" ry="51" fill="#e4ebeb" stroke-width="3"/>
+          <ellipse cx="22" rx="25" ry="42" fill="#233962" stroke-width="3"/>
+          <path d="M10 16q9 19 22 4m-17 7q7 7 12 3" fill="none" stroke="#96aac4" stroke-width="2"/>
+          <use href="#hinge" transform="translate(18 -51)"/>
+          <rect x="9" y="-60" width="21" height="68" rx="8" fill="#152139"/>
+          <circle cx="20" cy="-7" r="6" fill="#e3e6e4" stroke-width="2"/>
+        </g>
+        <path d="M-14 74l15 14m3 -51 12 25m19 -37 1 15M580 475l12 14m4 -33 19 8" fill="none" stroke-width="6"/>
+        <path d="M136 132q2 35 31 38q-29 4 -31 38q-4 -34 -33 -38q29 -3 33 -38ZM193 93q2 23 22 25q-20 2 -22 25q-3 -23 -23 -25q20 -2 23 -25Z" fill="#fff9e9" stroke-width="4"/>
+      </g>
+    </svg>
+  </div>
+</div>
+<div class="layout wrap">
+<aside class="sidebar" id="sidebar" aria-label="Documentation">
+  <div class="mobile-menu">
+    <strong>Documentation</strong><button id="closeNav">Close</button>
+  </div>
+  <div class="nav-wrap" id="navWrap">
+    <nav class="nav-group" aria-label="Start">
+      <h3>Start</h3>
+      <a href="#/overview">Overview</a>
+      <a href="#/quick-start">Quick start</a>
+      <a href="#/how-to-prompt">How to Prompt</a>
+      <a href="#/output-contract">Song fields</a>
+    </nav>
+    <nav class="nav-group" aria-label="Craft">
+      <h3>Craft</h3>
+      <a href="#/workflow">Writing workflow</a>
+      <a href="#/choosing-a-form">Choosing a form</a>
+      <a href="#/song-matrix">Song matrix</a>
+      <a href="#/lyrics">Lyrics &amp; structure</a>
+      <a href="#/harmony-melody">Harmony &amp; melody</a>
+      <a href="#/rhythm-arrangement">Rhythm &amp; arrangement</a>
+      <a href="#/genre-writing">Writing by genre</a>
+      <a href="#/style">Style &amp; genres</a>
+      <a href="#/genre-fusion">Genre fusion</a>
+    </nav>
+    <nav class="nav-group" aria-label="Modes">
+      <h3>Modes</h3>
+      <a href="#/instrumental">Instrumentals &amp; Sounds</a>
+      <a href="#/cover-art">Cover Art</a>
+      <a href="#/multilingual">Multilingual</a>
+      <a href="#/screen-music">Screen music</a>
+      <a href="#/style-match">Style match &amp; remix</a>
+      <a href="#/personas-albums">Personas &amp; albums</a>
+    </nav>
+    <nav class="nav-group" aria-label="Suno">
+      <h3>Suno v6</h3>
+      <a href="#/controls">Controls &amp; sliders</a>
+      <a href="#/production-direction">Production direction</a>
+      <a href="#/iteration">Studio &amp; iteration</a>
+    </nav>
+    <nav class="nav-group" aria-label="Project">
+      <h3>Project</h3>
+      <a href="#/references">Reference index</a>
+      <a href="#/validation">Validation</a>
+      <a href="#/changelog">Changelog</a>
+    </nav>
+    <a class="mobile-source" href="https://github.com/regiellis/suno-songwriter-agent-skill">View on GitHub</a>
+  </div>
+</aside>
+
+<main id="main" tabindex="-1">
+
+<!-- Overview -->
+<section class="page" data-page="overview">
+  <p class="eyebrow">Overview</p>
+  <h2 class="intro-title">Try a prompt</h2>
+  <p>After <a href="#/quick-start">installing the skill</a>, send one of these to your assistant.</p>
+  <div class="examples">
+    <div class="options" role="group" aria-label="Prompt type">
+      <button aria-pressed="true">Vocal song</button>
+      <button aria-pressed="false">Instrumental</button>
+      <button aria-pressed="false">Hook ideas</button>
+    </div>
+    <pre><code>Use $suno-songwriter to write a dance-pop song about hoping the drawbridge goes up so a ride home lasts a little longer. Give it a Miami freestyle bounce and a chorus I can sing in the car.</code></pre>
+    <pre hidden><code>Use $suno-songwriter to plan a one-minute instrumental loop for a fishing village at dawn. Let a short flute motif drift over plucked strings and light hand percussion. No voices.</code></pre>
+    <pre hidden><code>Use $suno-songwriter to pitch three hooks for a country song about selling the family farm. Give me a joke, a confession and a goodbye. Two lines each.</code></pre>
+  </div>
+  <a class="more" href="#/how-to-prompt">More prompt examples <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+
+  <div class="callout">
+    <p>I built this skill for the music I listen to. I don’t use Suno for professional production. See <a href="#/quick-start">Quick start</a> to install it in Claude or Codex.</p>
+  </div>
+
+  <h2>What you can ask for</h2>
+  <ul>
+    <li>Try a <a href="#/genre-writing">different genre</a> or <a href="#/genre-fusion">blend two styles</a> in the same song.</li>
+    <li>Work out a <a href="#/harmony-melody">melody</a> or decide <a href="#/rhythm-arrangement">what the band plays</a> under the vocal.</li>
+    <li>Plan a song <a href="#/song-matrix">section by section</a> to fit a time limit.</li>
+    <li>Write a <a href="#/output-contract">full vocal track</a> or revise just the chorus.</li>
+    <li>Build an <a href="#/instrumental">instrumental</a> that loops or comes to a clear stop.</li>
+    <li>Adapt a lyric to another language so you can still sing it to the tune.</li>
+    <li>Turn a description of a sound into a short prompt for Suno’s Styles field.</li>
+    <li>Keep the same singer and band across an EP, then choose the track order.</li>
+    <li>Describe a sample, design a cover or plan how the artwork moves.</li>
+    <li>Write a spoken piece and choose the delivery and backing music.</li>
+  </ul>
+
+  <h2>How it works</h2>
+  <p>Start with a scene, a line you want to keep or a sound you have in mind. The skill <a href="#/choosing-a-form">chooses a form</a> that fits. That could mean finding a chorus you can sing back or keeping one sound in the room for four minutes.</p>
+
+  <p>The assistant reads <code>SKILL.md</code> first. It opens the <a href="#/references">writing guides</a> it needs for your request.</p>
+
+  <div class="callout">
+    <p>This guide covers <a href="#/controls">Suno v6, v6-wild and v6-mini</a>. We last checked plans, downloads and editing on December 12, 2026.</p>
+  </div>
+</section>
+
+<!-- Quick Start -->
+<section class="page" data-page="quick-start">
+  <h1>Quick start</h1>
+  <p class="lede">Download the ZIP, follow the steps for your app, then try one of the prompts below.</p>
+
+  <h2>Install</h2>
+  <p><a class="download-btn" href="downloads/suno-songwriter.zip" download="suno-songwriter.zip">Download Skill ZIP</a></p>
+  <p>The ZIP matches this guide. You can also download the <a href="https://github.com/regiellis/suno-songwriter-agent-skill/releases/latest">latest tagged release</a>.</p>
+  <h3>Claude Desktop</h3>
+  <p>Open <strong>Plugins</strong>, choose <strong>Add</strong>, then <strong>Upload plugin</strong>. Select the ZIP without unpacking it and enable the skill. If you see <strong>Customize</strong> instead, open <strong>Skills</strong>, choose <strong>+</strong>, then <strong>Create skill</strong> and <strong>Upload a skill</strong>. <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Claude installation guide</a></p>
+  <h3>Codex (desktop app and CLI)</h3>
+  <pre><code>unzip suno-songwriter.zip -d ~/.agents/skills/</code></pre>
+  <p>Run this from the folder where you saved the ZIP. <a href="https://developers.openai.com/codex/skills/">Codex</a> can pick the skill when you ask for a song. Type <code>$suno-songwriter</code> to select it yourself.</p>
+  <h3>Claude Code</h3>
+  <pre><code>unzip suno-songwriter.zip -d ~/.claude/skills/</code></pre>
+  <p>For other assistants that support skills, keep <code>SKILL.md</code> and the <code>references/</code> folder together.</p>
+
+  <h2>First requests</h2>
+  <pre><code>Use $suno-songwriter to write a modern country song about a father
+driving through the night to pick up his kid.
+
+Use $suno-songwriter for a no-vocal lofi study beat with rain,
+Rhodes, and soft drums.
+
+Use $suno-songwriter to write a Japanese hyperpop chorus about
+surviving a terrible night. Native script.
+
+Use $suno-songwriter to plan a 90-second indie-pop song at 120 BPM
+in 4/4 about leaving a shared apartment. Matrix only, no lyrics.
+
+Use $suno-songwriter to improve this Suno prompt:
+Sparse garage rock, 132 BPM, raw group vocal. Exclude synth pads.</code></pre>
+
+  <p>For a reusable brief and examples, read <a href="#/how-to-prompt">How to Prompt</a>.</p>
+  <h2>What comes back</h2>
+  <p>For a <a href="#/output-contract">full song</a>, paste Style into Styles, Excluded Styles into Exclude if available, and Lyrics into Lyrics. Leave Exclude blank if the answer says <code>None</code>. You can also ask for just a chorus, a plan or an <a href="#/instrumental">instrumental</a>.</p>
+</section>
+
+<!-- How To Prompt -->
+<section class="page" data-page="how-to-prompt">
+  <h1>How to prompt for songs</h1>
+  <p class="lede">Tell the assistant what happens in the song, how it should feel and what you want it to write.</p>
+
+  <h2>Start with a scene</h2>
+  <pre><code>Use $suno-songwriter to write a bittersweet indie-rock song
+about cleaning out my childhood bedroom before my parents move.
+Make the chorus feel like relief, with a little guilt underneath.</code></pre>
+  <p>This gives the song a scene and an emotional turn. You do not need a BPM, key, rhyme scheme, or list of instruments to begin. If the sound is undecided, ask for two or three directions before drafting.</p>
+  <div class="callout">
+    <p>Send the brief to your assistant. Once you like the draft, copy the <a href="#/output-contract">individual fields</a> into Suno.</p>
+  </div>
+
+  <h2>Build a reusable brief</h2>
+  <p>Copy this and fill only the lines that matter. Plain descriptions such as "slow enough to leave space between phrases" work when you do not have a musical term in mind.</p>
+  <pre><code>Use $suno-songwriter to write a song.
+
+Story: Who is singing, to whom, and what is happening?
+Emotional turn: Where does the singer start and end?
+Sound: Genre or groove, energy, and one defining texture.
+Vocal: Who sings it and how? Which language or dialect?
+Details: One or two objects, places, habits, or memories to use.
+Hook: A phrase to keep, or ask for hook options.
+Avoid in lyrics: Words, topics, or an unwanted ending.
+Exclude from sound: Instruments, genres, or vocal textures.
+Format: Full song, chorus only, matrix, or another specific output.
+Constraints: Target length, existing lyrics to preserve,
+selected Voice, or available Suno controls, if relevant.</code></pre>
+
+  <h2>Turn a mood into a song</h2>
+  <p>Try taking “a sad song about missing someone” and giving the singer a habit they can’t shake.</p>
+  <pre><code>Write a restrained soul song from the perspective of someone
+who still sets two cups out after a separation. Start with habit,
+end with putting the second cup away. Keep the chorus plain
+and repeatable. Dry close vocal, brushed drums, electric piano.
+Avoid promises of a reunion. Give me the full song.</code></pre>
+  <p>By the last verse the singer has put a cup away. The listener can hear what changed without anyone having to sing “I’m moving on.”</p>
+
+  <h2>Ask for the part you need</h2>
+  <h3>Find the hook</h3>
+  <pre><code>Use $suno-songwriter to suggest three title-and-hook directions
+for a dance-pop song about enjoying a party after my ex leaves.
+One playful, one relieved, one quietly defiant.
+Give a short chorus idea for each. Wait for my choice
+before writing the full song.</code></pre>
+
+  <h3>Plan the structure</h3>
+  <pre><code>Use $suno-songwriter to plan a 90-second punk theme
+about starting over in a new city. Aim for a fast, shoutable hook.
+Return a song matrix with section jobs, approximate bars,
+energy changes, and arrangement. No lyrics yet.
+Choose a tempo and state the timing assumption.</code></pre>
+  <p>A <a href="#/song-matrix">song matrix</a> gives you a rough running time before you write. Time the recorded take too.</p>
+
+  <h3>Write a full song</h3>
+  <pre><code>Use $suno-songwriter to write a wiry post-punk song about
+working the closing shift while friends are out celebrating.
+Present tense, dry humor, talk-sung verses, a short sung chorus.
+Use the receipt printer and the last bus as concrete details.
+Sound: taut bass, clipped guitar, live drums, restless momentum.
+Avoid a triumphant ending. Exclude synth pads and arena-rock drums.
+Return Title, Style, Excluded Styles, and Lyrics.
+Add settings only if they help.</code></pre>
+
+  <h3>Revise a passage</h3>
+  <pre><code>Use $suno-songwriter to revise only the chorus below.
+Keep the title phrase "Leave the Porch Light On" exactly.
+Keep the meaning and first-person viewpoint, shorten crowded
+phrases, and leave room to hold the last word of each line.
+Give two alternatives. Preserve the verses unchanged.
+
+My chorus:
+[paste your chorus here]</code></pre>
+  <p>Say what is fixed and what may change. "Make it better" can invite a broader rewrite than you wanted. Include the surrounding verse if the chorus needs context.</p>
+
+  <h3>Write an instrumental brief</h3>
+  <pre><code>Use $suno-songwriter to plan a no-voice exploration loop
+for a small harbor at dawn. Light hand percussion, plucked strings,
+a short flute motif, gentle motion without a big climax.
+No choir, chants, or vocal chops. Aim for about one minute.
+Return Title, Instrumental Prompt, and Arrangement.
+Include a paragraph for Simple with Instrumental on
+and tell me how to check where the loop repeats.</code></pre>
+  <p>Name the cue's job and whether it loops or resolves. See <a href="#/instrumental">Instrumentals &amp; Sounds</a> for the difference between a musical cue and an individual sample.</p>
+
+  <h3>Adapt a lyric to another language</h3>
+  <pre><code>Use $suno-songwriter to adapt my chorus into Mexican Spanish.
+Keep the speaker’s meaning and the way the hook feels.
+Use phrasing you’d hear in conversation.
+Give the lyric in Spanish and briefly explain major changes.
+
+My chorus:
+[paste your chorus here]</code></pre>
+  <p>Specify literal translation if that is what you want. Include a melody or timing reference when the adaptation must fit an existing performance, and request native script or romanization explicitly when needed.</p>
+
+  <h2>Give feedback on a take</h2>
+  <div class="table-scroll"><table>
+    <tr><th>What You Notice</th><th>Useful Follow-Up</th></tr>
+    <tr><td>I can’t remember the chorus</td><td>Try landing the title on the same beat each time. Leave space after it.</td></tr>
+    <tr><td>Verse 2 repeats the same point</td><td>Add a consequence or new action. Keep the speaker and tense.</td></tr>
+    <tr><td>The whole song stays loud</td><td>Pull back one section so the final return has somewhere to go.</td></tr>
+    <tr><td>The lyric gets rushed</td><td>Shorten the crowded phrase or budget more space. Preserve the important image.</td></tr>
+    <tr><td>The rendered sound drifts</td><td>Share the exact prompt and settings, describe what you heard, and test one change.</td></tr>
+  </table></div>
+  <pre><code>Take B has the right groove and chorus. Verse 2 rushes the line
+about the station clock. Rewrite that line with fewer syllables
+and suggest a section edit. Keep the Style and settings fixed.
+I can try one more generation.</code></pre>
+  <p>Give the take and timestamp if you can. If your assistant can listen, attach the audio. Otherwise describe what you heard. See <a href="#/iteration">how to compare takes</a>.</p>
+
+  <h2>Set priorities</h2>
+  <ul>
+    <li>Name the two or three qualities that matter most. Resolve conflicts such as "unhurried delivery" and a long lyric in a short cut.</li>
+    <li>When blending genres, say which one supplies the groove and which one shapes the phrasing.</li>
+    <li>Keep lyric restrictions separate from sound exclusions.</li>
+    <li>Name the parts of a reference track you like. Ask for original words and imagery.</li>
+    <li>Give a target length. Listen to the result and trim it if the timing needs to be exact.</li>
+  </ul>
+  <p>See <a href="#/output-contract">where each field goes</a>, <a href="#/controls">how the controls work</a> or <a href="#/song-matrix">how to plan a song</a>.</p>
+</section>
+
+<!-- Output Contract -->
+<section class="page" data-page="output-contract">
+  <h1>Song fields</h1>
+  <p class="lede">A full song comes back in separate blocks. Ask for a chorus edit and you’ll get just the chorus.</p>
+
+  <h2>Vocal songs (Advanced mode)</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Field</th><th>Rule</th></tr>
+    <tr><td><code>Title:</code></td><td>One concise, evocative title.</td></tr>
+    <tr><td><code>Style:</code></td><td>The sound you want. Aim for about 200 characters and paste it into Styles.</td></tr>
+    <tr><td><code>Excluded Styles:</code></td><td>Sounds to leave out. Paste them into Exclude if available. Leave it blank for <code>None</code>.</td></tr>
+    <tr><td><code>Lyrics:</code></td><td>Sung words and sparse section cues. Follow the visible field counter.</td></tr>
+    <tr><td><code>Language Notes:</code></td><td>Only for non-English, bilingual, dialect, or script-sensitive requests.</td></tr>
+    <tr><td><code>Suno v6 Notes:</code></td><td>Where to paste the text, what to listen for or how to edit a take.</td></tr>
+    <tr><td><code>Slider Suggestions:</code></td><td>Starting points for controls you can see, such as Weirdness, Style Influence and Variety. Audio Influence requires an upload.</td></tr>
+    <tr><td><code>Checks:</code></td><td>Brief text-review findings when useful. Mark audio checks as pending until the result has been heard.</td></tr>
+  </table></div>
+
+  <h2>Before you paste</h2>
+  <p>Read the fields together. A single stray word in Styles can change the sound.</p>
+  <ul>
+    <li>Keep the instruments and vocal traits you want in Styles. Put unwanted sounds in Exclude.</li>
+    <li>Set sliders in Suno. Keep their values out of the prompt.</li>
+    <li>Check that the section tags agree with the arrangement and the lyric uses the requested language.</li>
+    <li>Put sung replies in parentheses and performance cues in brackets.</li>
+    <li>Use a plain hyphen inside a cue, as in <code>[Verse 2 - whispered]</code>.</li>
+    <li>If the last word keeps getting cut off, try adding a short instrumental outro.</li>
+  </ul>
+
+  <h2>Plans and edits</h2>
+  <p>A <a href="#/song-matrix">song matrix</a> lays out the sections. You can also ask for a single edit, settings, a <a href="#/instrumental">sample</a> or <a href="#/cover-art">cover art</a>.</p>
+  <h2>Instrumentals</h2>
+  <p>For a track without voices, open <strong>Simple</strong> and turn on <strong>Instrumental</strong>. Paste the paragraph from <code>Suno v6 Notes</code>. It combines the sound and the arrangement in playing order.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Field</th><th>Rule</th></tr>
+    <tr><td><code>Title:</code></td><td>One concise title.</td></tr>
+    <tr><td><code>Instrumental Prompt:</code></td><td>The tempo, feel and instruments. Say whether you want any voices at all.</td></tr>
+    <tr><td><code>Arrangement:</code></td><td>What plays first, what changes and how to end or repeat the piece.</td></tr>
+  </table></div>
+
+  <div class="callout">
+    <p>Follow the character counters on your screen. The 200-character target for Style is a writing preference.</p>
+  </div>
+</section>
+
+<!-- Workflow -->
+<section class="page" data-page="workflow">
+  <h1>Writing workflow</h1>
+  <p class="lede">Here’s how the skill turns your idea into a song you can try in Suno.</p>
+
+  <h2>From brief to draft</h2>
+  <ol>
+    <li>Decide what you want the listener to follow. Check any persona or album notes you’ve supplied.</li>
+    <li><a href="#/choosing-a-form">Choose a form</a>. Try the hook with its lead-in if you want a hook. For a sustained sound, decide how much motion belongs there.</li>
+    <li>Keep the parts of your draft you asked to preserve.</li>
+    <li>Pick a groove and instruments that fit the scene.</li>
+    <li>Separate what you want to hear from the sounds you want to leave out.</li>
+    <li>Read the lyric aloud and revise awkward lines.</li>
+    <li>Add settings or editing notes when they’ll help.</li>
+  </ol>
+
+  <h2>Does it sing?</h2>
+  <p>For a verse and chorus song, try the checks below. For a loop, a continuous piece or a lyric that cuts off halfway through a thought, <a href="#/choosing-a-form">test the part you want people to hear</a>.</p>
+  <ul>
+    <li>The title or hook phrase appears in or near the chorus.</li>
+    <li>You recognize the hook by its words, rhythm or melody.</li>
+    <li>Natural stress, phrase duration, and breath space support the intended delivery.</li>
+    <li>Point of view and tense stay stable unless a shift is deliberate.</li>
+    <li>You can picture something the singer does.</li>
+    <li>Each return gives you a reason to listen again. The words might mean something different, or the band might drop out.</li>
+  </ul>
+
+  <h2>When a line feels generic</h2>
+  <p>Try covering the title. Could the line belong to ten other songs? “Neon” might earn its place if the singer is waiting for the vacancy sign to light up. Otherwise, look for something only this singer would notice.</p>
+</section>
+
+<section class="page" data-page="choosing-a-form">
+  <h1>Choosing a form</h1>
+  <p class="lede">What should someone still be listening for a minute in? Start there. You can ask for a chorus, a sound that barely moves or a tune that never comes back.</p>
+
+  <h2>One place, three pieces</h2>
+  <p>Picture an outdoor pool after closing. The pump is running. Someone’s still in the water. Try any of these prompts with your assistant.</p>
+  <h3>A chorus for the ride home</h3>
+  <pre><code>Write a summer pop song about the last swimmer holding up the lifeguard. Give the lifeguard a line the whole car can shout back. Try the line with the pickup into the chorus.</code></pre>
+  <h3>A sound that stays put</h3>
+  <pre><code>Make an instrumental out of the pool pump and the soft tick of water against tile. Keep the level steady from the first second to the cut. I want to lose track of the time.</code></pre>
+  <h3>A song that keeps moving</h3>
+  <pre><code>Write a through-composed piece for one swimmer’s last lap. Start with a breath. Pass its rhythm to the strings, then let the strings set the length of the next sung line. Follow the swimmer out of the water.</code></pre>
+
+  <h2>What to listen for</h2>
+  <div class="table-scroll"><table>
+    <tr><th>What carries the piece</th><th>Try this check</th></tr>
+    <tr><td>Hook</td><td>After one listen, can you come in on the right word?</td></tr>
+    <tr><td>Story</td><td>What does the last verse let you hear differently in the first one?</td></tr>
+    <tr><td>Groove or loop</td><td>Play through the join twice. Does the beat keep its footing?</td></tr>
+    <tr><td>Texture</td><td>Close your eyes. Did a swell or a new part pull you out of the room?</td></tr>
+    <tr><td>Changing motif</td><td>Can you follow the same rhythm after it passes to another player?</td></tr>
+    <tr><td>Fragments</td><td>Did you hear the break where the sentence was supposed to stop?</td></tr>
+  </table></div>
+
+  <h2>When the next draft feels too familiar</h2>
+  <p>Keep the part you like and give yourself one limit. Hold the chord for the entire verse. Move the voice without moving the beat. Try cutting the bridge and playing the two exposed edges together.</p>
+  <p>The 80/20 rule helps you choose where to spend your editing time. The Rule of 3 gives you one way to set up an expectation and change it. You can also repeat a phrase exactly as long as the groove needs it.</p>
+  <div class="callout"><p>An unusual idea can need a precise performance. Describe the sound first. Try a <a href="#/controls">slider change</a> when you know what you want to hear differently.</p></div>
+  <p>See the guides to <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/compositional-approaches.md">musical forms</a>, <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/experimental-composition.md">experimental composition</a>, <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/creative-constraints.md">writing constraints</a> and <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/form-aware-review.md">listening checks</a>.</p>
+</section>
+
+<section class="page" data-page="song-matrix">
+  <h1>Song Matrix</h1>
+  <p class="lede">A song matrix is a plan you can read at a glance. For a single sustained sound, one row can cover the whole recording. This example follows a story through verses and a chorus.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Section</th><th>Story Job</th><th>Hook / Phrase</th><th>Arrangement</th></tr>
+    <tr><td>Verse 1</td><td>Establish a situation and stakes</td><td>Concrete phrases with breath gaps</td><td>Leave space for the voice</td></tr>
+    <tr><td>Chorus</td><td>Say what the singer wants</td><td>Repeat the hook</td><td>Change the register or rhythm</td></tr>
+    <tr><td>Verse 2</td><td>Show a consequence</td><td>New words in a familiar rhythm</td><td>Bring in a second guitar</td></tr>
+    <tr><td>Bridge, if useful</td><td>Change the perspective</td><td>Confession, question, or reversal</td><td>Contrast through motion or silence</td></tr>
+    <tr><td>Final chorus</td><td>Let the hook mean more</td><td>Keep the familiar phrase</td><td>Try the last line unaccompanied</td></tr>
+  </table></div>
+  <h2>Plan a 90-second song</h2>
+  <pre><code>90-second indie-pop plan · 120 BPM · 4/4
+Intro          4 bars    Establish the motif
+Verse 1        8 bars    Set the situation
+Chorus         8 bars    State the hook
+Verse 2        8 bars    Add a consequence
+Final chorus  12 bars    Return with a changed meaning
+Outro          4 bars    Resolve the motif
+Total         44 bars   About 88 seconds, plus a short tail</code></pre>
+  <p>Leave a couple of seconds for the last chord to ring out. For a game loop, use that time to lead back to the opening instead.</p>
+  <h2>Timing and phrasing</h2>
+  <p>At a steady tempo, seconds = bars × beats per bar × 60 / BPM. In 4/4 at 120 quarter-note BPM, 8 bars take 16 seconds. In 6/8 at dotted-quarter BPM, count two beats per bar. State the pulse unit; leave room for pickups, rests, sustained notes, and tails.</p>
+  <p>Speak the lyric over the beat. A sentence can stretch across several bars, and a singer may need a whole beat for a breath.</p>
+  <p>Try singing the chorus over just the bass. If it lifts when the band drops out, leave some room there. See the <a href="#/references">harmony and rhythm guides</a> for more ideas.</p>
+  <p>The <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/song-matrix.md">full guide</a> walks through a bar count and shows how to fix sections that run long.</p>
+</section>
+
+<!-- Lyrics -->
+<section class="page" data-page="lyrics">
+  <h1>Lyrics &amp; structure</h1>
+  <p class="lede">Find the song's angle, develop its sections, and fit the words to the intended performance.</p>
+  <h2>Start with an angle</h2>
+  <p><em>Missing home</em> gives you a topic. <em>I still give the driver my old address</em> gives you an opening line. Now you can decide whether the singer corrects the driver or goes along for the ride.</p>
+  <p>In a dance track, a bass figure or a repeated syllable might do the work of that opening line.</p>
+  <h2>Make each section count</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Section</th><th>Useful job</th><th>Revision question</th></tr>
+    <tr><td>First verse</td><td>Establish a person, action, or distinctive voice</td><td>Is there a reason to care before the backstory?</td></tr>
+    <tr><td>Later verse</td><td>Add consequence, evidence, or changed behavior</td><td>What has happened since the first verse?</td></tr>
+    <tr><td>Refrain</td><td>Return to the central recognizable idea</td><td>Does its rhythm, contour, or wording make it memorable?</td></tr>
+    <tr><td>Contrast</td><td>Change perspective, tactics, harmony, or texture</td><td>Does it earn the time it takes?</td></tr>
+    <tr><td>Final return</td><td>Let context change the familiar material</td><td>Can the same words now mean more?</td></tr>
+  </table></div>
+  <h2>Design the hook</h2>
+  <p>What do you remember after one listen? It might be a few words, the shape of a tune, a guitar riff or the crowd’s answer.</p>
+  <p>When the hook is open, the skill tries competing phrases with the lines that lead into them. It checks stress, space for a reply, and what changes on the return. A line buried in a verse sometimes makes the strongest hook. Ask for alternatives to see more than one.</p>
+  <p>Try a singer working a double shift on their birthday. A crew could shout an answer to a joke about overtime. A singer counting the minutes alone might wish they could stay the same age until they get home. Each choice calls for a different rhythm.</p>
+  <h2>Compare songs without their titles</h2>
+  <p>Read the openings together, then the hooks. If you can turn one story into another by swapping a few nouns, change what the singer does or where the line lands. The skill compares songs available in the conversation or project and keeps deliberate callbacks, fixed hooks, and the singer's recurring traits.</p>
+  <h2>Prosody and rhyme</h2>
+  <p>Say <em>I didn’t SAY you should leave</em>. Now try <em>I didn’t say YOU should leave</em>. Moving the accent changes what the singer means, even though the words and syllable count stay the same.</p>
+  <p>Try a quick couplet, alternate the rhymes or let a rhyme fall in the middle of the line. If you have to twist the sentence to make the last word fit, say the thought out loud and start there.</p>
+  <p>Leave room for breaths, pickups, sustained vowels, and instrumental answers. A printed line is not a bar or a guaranteed pause. For rap, work against beats and subdivisions; for another language, follow its own phrasing needs.</p>
+  <h2>Choose the form</h2>
+  <p>Verse/chorus is one choice. A story can use stanzas with a refrain, blues can use an AAB lyric within a musical cycle, jazz can use AABA, a theater song can follow changing tactics, and dance music can develop a repeating groove. Read <a href="#/genre-writing">writing by genre</a> before imposing one template.</p>
+  <h2>Fix a line that feels off</h2>
+  <ul>
+    <li>Generic: give the speaker a specific action or contradiction.</li>
+    <li>Static: change what a later section contributes.</li>
+    <li>Rushed: remove a clause, change the entrance, or allocate more time.</li>
+    <li>Forced rhyme: rewrite the whole thought rather than swapping one word.</li>
+    <li>Flat hook: inspect its landing, cadence, or contrast before adding a build.</li>
+  </ul>
+  <p>If you only want one line changed, mark it and say what to keep. Include a line on each side so the new words fit the rhythm.</p>
+  <h2>Format after writing</h2>
+  <pre><code>[Verse 1 - intimate]
+[Chorus - group response]
+[Bridge - stripped back]
+[Instrumental Outro]
+[End]</code></pre>
+  <p>Put sung replies in parentheses and performance cues in brackets. Listen back to check where Suno followed the cues.</p>
+  <p>The <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/songwriting-craft.md">writing guide</a> covers rhyme, subtext and revision. <a href="https://online.berklee.edu/takenote/prosody-in-music-and-songwriting/">Berklee’s lesson on prosody</a> shows how music and words work together.</p>
+</section>
+
+<!-- Style -->
+<section class="page" data-page="style">
+  <h1>Style &amp; genres</h1>
+  <p class="lede">Start with the groove. Add the details you’d miss if the band left them out.</p>
+
+  <h2>A starting point for Styles</h2>
+  <pre><code>[Genre/subgenre], [mood], [tempo/BPM], [vocal style],
+[instruments and production], [optional theme]</code></pre>
+  <pre><code>garage rock, restless and defiant, 132 BPM, raw group vocals,
+distorted guitars and live drums, punchy basement production</code></pre>
+
+  <h2>Give each song its own sound</h2>
+  <p>Two garage rock songs can start in different rooms. Try one with a single rattling guitar and a barely audible vocal, the other with a whole crowd shouting over a floor tom. If you want the same band in the same room, keep them there. Changing where the singer comes in might be enough. The <a href="#/genre-writing">genre guides</a> offer more options.</p>
+
+  <h2>Reference artists</h2>
+  <p>Suno can reject an artist’s name in a prompt. The skill describes what you like about the record in musical terms, such as <code>mid-90s East Coast boom bap, dusty chopped soul sample, knocking drums</code>.</p>
+
+  <h2>Excluded Styles</h2>
+  <p>List the sounds you want to leave out. For a guitar track that keeps coming back too polished, try <code>synth pads, glossy pop production</code>. Put any words you want to avoid in the lyric brief.</p>
+</section>
+
+<!-- Genre Fusion -->
+<section class="page" data-page="genre-fusion">
+  <h1>Genre fusion</h1>
+  <p class="lede">Which part of each style do you want to hear?</p>
+  <h2>Choose the kind of mix</h2>
+  <p>A folk verse can sit over a breakbeat for the whole song, or the drums can arrive halfway through. Say when you want the change. If you want separate versions or want to combine recordings, mention that up front.</p>
+  <h2>Choose what each style contributes</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Layer</th><th>Decision</th></tr>
+    <tr><td>Pulse and groove</td><td>Shared beat unit, subdivision, drum/bass interaction</td></tr>
+    <tr><td>Harmony</td><td>Chord motion, voicing, drone, or modal behavior</td></tr>
+    <tr><td>Phrasing</td><td>Vocal entrances, cadence, breaths, and responses</td></tr>
+    <tr><td>Hook and form</td><td>What returns and how the song develops</td></tr>
+    <tr><td>Timbre and space</td><td>Which sounds lead and which support</td></tr>
+  </table></div>
+  <p>Try giving the drums to one style and the vocal phrasing to another. If you add a third style, pick a sound you can listen for.</p>
+  <h2>When the parts compete</h2>
+  <ul>
+    <li>If the drums feel twice as fast as the vocal, state the pulse and the half-time feel.</li>
+    <li>For different meters, try a shared pulse, a cross-rhythm or a switch between sections.</li>
+    <li>Save the busy riff for the gaps between vocal lines.</li>
+    <li>If two bass lines compete, let them take turns or move one up an octave.</li>
+    <li>Put the story in the verses and let the same dance hook return.</li>
+  </ul>
+  <h2>Folk and drum and bass</h2>
+  <p>Folk supplies the speaker, narrative verses, and a changing emotional context for the refrain. Drum and bass supplies rolling breaks and sub. The voice keeps an 87 BPM feel over a 174 BPM grid, with guitar answers in its rests.</p>
+  <pre><code>folk storytelling over 174 BPM drum and bass, conversational vocal
+at an 87 BPM feel, clear title refrain, fingerpicked guitar answers
+between phrases, rolling breaks and deep sub, sparse middle passage,
+return to the same refrain with fuller percussion</code></pre>
+  <p>The drums move at twice the pace of the vocal. If the singer still sounds rushed, try bringing the first word in a beat earlier.</p>
+  <h2>Soul, post-punk and ambient</h2>
+  <p>Soul supplies a sustained lead and a short backing answer. Post-punk supplies the repeating bass motif and restrained drums. Ambient texture expands in the instrumental gaps. Keep the bass motif through the chorus while the vocal notes lengthen; the lift can happen without more volume.</p>
+  <h2>Plan a switch</h2>
+  <p>Pick the last sound before the switch and the first one after it. Try a drum fill, a held note or a beat of silence between them.</p>
+  <p>Put the arc in Style and locate it with section cues. If the model smooths away a required change, use an available section edit, Extend, or Studio arrangement. Cues alone cannot enforce the transition.</p>
+  <h2>Make several versions</h2>
+  <p>Say what has to stay the same across versions. To keep the exact words, change where the vocal comes in or give the singer another bar.</p>
+  <p>Browse the <a href="#/genre-writing">genre guides</a> or try another <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-fusion.md">worked example</a>.</p>
+</section>
+
+<!-- Instrumental -->
+<section class="page" data-page="instrumental">
+  <h1>Instrumentals &amp; Sounds</h1>
+  <p class="lede">Ask for an instrumental when you want a whole track. For a single drum hit or a short sample, use Sounds.</p>
+
+  <h2>Instrumental tracks</h2>
+  <p>You can ask for a single texture, a series of cuts or a melody that changes hands. See <a href="#/choosing-a-form">Choosing a form</a> for examples.</p>
+  <p>For music without voices, choose <strong>Simple</strong> and switch on <strong>Instrumental</strong>. Copy the paragraph from <code>Suno v6 Notes</code> into the description box. It starts with the sound, walks through the arrangement and tells Suno how to end or loop the track.</p>
+  <pre><code>Lo-fi study beat at 78 BPM with dusty drums and mellow Rhodes. Open with two bars of keys, bring in soft upright bass and drums, then drop back to the opening chords so the loop can repeat.</code></pre>
+  <p>Listen to the end and beginning back to back. If you hear a gap, trim it in an editor. If you want a choir, a chant or chopped vocals, leave vocals enabled and describe exactly when the voices come in.</p>
+
+  <h2>Suno Sounds (samples)</h2>
+  <p>For a single effect, try <code>5-second sci-fi teleport swoosh</code> and choose <strong>One Shot</strong>. For a repeating drum pattern, choose <strong>Loop</strong>. The reply includes Sound, Type, BPM, Key and Variations.</p>
+  <p>The Sounds screen showed a 500-character limit on November 11, 2026. Leave BPM on <code>Auto</code> and Key on <code>Any</code> for ambience. For a pitched sample, the picker uses sharps, so choose <code>A#</code> for B-flat. Put major or minor in the description.</p>
+</section>
+
+<section class="page" data-page="cover-art">
+  <h1>Cover art and animated covers</h1>
+  <p class="lede">Build a visual prompt from the song's central image, era, mood, and energy.</p>
+  <h2>Choose a format</h2>
+  <ul>
+    <li>For a still, describe the subject, framing, medium, colors and light.</li>
+    <li>To animate a cover, say what moves and what stays still.</li>
+    <li>Ask for a song and cover together to get the art prompt after the song.</li>
+  </ul>
+  <h2>Example</h2>
+  <pre><code>Cover Concept: An empty laundromat for a late-night boom-bap track.
+Image Prompt: Square risograph collage of an empty laundromat,
+one open dryer, cobalt ink and warm cream paper, hard fluorescent
+light, torn-paper edges, generous space above the machines.
+Motion Prompt: The dryer turns slowly. The overhead light
+flickers. Lock the camera and machine shapes. Return to the
+opening position for a quiet loop.
+Settings: Start with the still. Choose the shortest clip
+that lets the drum make a full turn.</code></pre>
+  <p>Check the artwork at thumbnail size. If the title is hard to read, add it separately in a layout tool.</p>
+  <h2>Suno Visuals</h2>
+  <p>In <a href="https://suno.com/visuals">Suno Visuals</a>, choose the aspect ratio, duration and resolution for the screen you have in mind. Check your Visual credits before generating. Suno tracks them separately from song credits.</p>
+  <p>For longer projects, the <a href="https://suno.com/release-notes">video timeline</a> lets you extend clips and work on lyric videos. The skill gives you the prompts to start with.</p>
+</section>
+
+<!-- Multilingual -->
+<section class="page" data-page="multilingual">
+  <h1>Multilingual</h1>
+  <p class="lede">Write a new lyric, adapt a chorus to a melody you already have or switch languages within a verse.</p>
+
+  <h2>What to include in your brief</h2>
+  <ul>
+    <li>Which language and regional variety do you want?</li>
+    <li>Should the singer see native script, romanization or both?</li>
+    <li>Do you want a new song, a literal translation, a singable adaptation or a bilingual rewrite?</li>
+  </ul>
+
+  <h2>Fit the words to the melody</h2>
+  <p>Sing the translated line over the original tune. If the important word lands on a weak beat or the singer runs out of breath, try a shorter phrase. For a bilingual chorus, decide which language carries the hook and where the switch feels natural.</p>
+
+  <h2>Pronunciation</h2>
+  <p>Put pronunciation tips in <code>Language Notes</code>. If Suno keeps mispronouncing a word, try a phonetic spelling in the sung line and keep the standard spelling for display. Ask a fluent speaker to check the recording before release.</p>
+</section>
+
+<!-- Screen Music -->
+<section class="page" data-page="screen-music">
+  <h1>Screen music</h1>
+  <p class="lede">For music that needs to fit a scene, start with the time available and where the music needs to turn.</p>
+
+  <h2>Common starting points</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Format</th><th>Shape</th><th>Output</th></tr>
+    <tr><td>Anime opening</td><td>Riff, verse, build, chorus and a short tag</td><td>Vocal song</td></tr>
+    <tr><td>Anime ending</td><td>A quieter refrain under the credits</td><td>Vocal song</td></tr>
+    <tr><td>Sitcom theme</td><td>A recognizable hook in 30 to 60 seconds</td><td>Vocal song</td></tr>
+    <tr><td>Trailer cut</td><td>Setup, turn, build, climax, button</td><td>Instrumental</td></tr>
+    <tr><td>Ident / sting</td><td>3-15s, one motif, one gesture</td><td>Instrumental</td></tr>
+    <tr><td>Game loop</td><td>Return to the opening chord and texture at <code>[Loop Point]</code></td><td>Instrumental</td></tr>
+  </table></div>
+
+  <h2>Hitting the cut</h2>
+  <p>Leave room for the last note to ring out. If you see Duration, set a target, then time the recording against the picture. Trim it to fit and play loops twice to hear the join. See the <a href="#/song-matrix">song matrix</a> for timing examples.</p>
+</section>
+
+<!-- Style Match -->
+<section class="page" data-page="style-match">
+  <h1>Style match &amp; remix</h1>
+  <p class="lede">Use a favorite record to describe the sound you want, or bring your own draft for a close edit.</p>
+
+  <h2>What to take from a reference</h2>
+  <p>Tell the assistant what catches your ear. It can use the rhythm, rhyme pattern or arrangement to guide a new song with its own hook, images and words.</p>
+
+  <h2>How the skill uses a reference</h2>
+  <ol>
+    <li>Listen for how long each line runs, where the rhymes fall and how the singer talks.</li>
+    <li>Use published descriptions to check details of the style when needed.</li>
+    <li>Give the new singer a different situation and write a fresh hook.</li>
+    <li>Summarize the musical choices in <code>Style Reference</code>.</li>
+  </ol>
+
+  <h2>Remix mode</h2>
+  <p>For your own lyrics, mark the words you want to keep. Ask for a tighter verse, a different ending or a new arrangement. The reply tells you what changed.</p>
+</section>
+
+<!-- Personas -->
+<section class="page" data-page="personas-albums">
+  <h1>Personas &amp; albums</h1>
+  <p class="lede">Keep track of the singer, the sound and the order of the songs in two small files in your project.</p>
+
+  <h2>Personas</h2>
+  <p>Save the singer’s register, phrasing, favorite instruments and sounds to avoid in <code>personas/&lt;slug&gt;.md</code>. Give the act a name. Next time, ask for a song by that act and the skill will use the same notes.</p>
+
+  <p>The file guides the writing. To hear a particular voice, select it in Suno.</p>
+  <p>In <strong>Voices</strong>, choose <strong>Create a Voice</strong> or <strong>Select from library</strong>. Check there for older Style Personas too. Record somewhere quiet in the language and style you want. <a href="https://help.suno.com/en/articles/11362369">Suno’s guide</a> asks for 15 seconds. Some screens have shown 10, so follow the minimum on yours.</p>
+  <p>To train a <a href="https://help.suno.com/en/articles/11362497">Custom Model</a>, select at least six songs you own the rights to. Suno lets you create up to three models.</p>
+
+  <h2>Albums</h2>
+  <p>Save the album concept, shared sound and track order in <code>albums/&lt;slug&gt;.md</code>. Decide what stays the same and what can change. For example, keep the singer and drum sound but let track four open with a string quartet.</p>
+
+  <p>Suno lets you turn a playlist of your own songs into an <a href="https://suno.com/release-notes/albums">album</a>. <strong>Publishing makes every draft on the tracklist public.</strong> Check the list before you publish. You can still edit the album later. If you apply the album cover to all songs, removing a track restores its original artwork.</p>
+  <p>If you <a href="https://suno.com/release-notes/collaboration-on-suno">share a workspace</a>, save the exact Styles text, model and settings so collaborators can try the same setup.</p>
+
+  <div class="callout">
+    <p>The skill asks before overwriting an existing file. You decide when to publish in Suno.</p>
+  </div>
+</section>
+
+<!-- Controls -->
+<section class="page" data-page="controls">
+  <h1>Controls &amp; sliders</h1>
+  <p class="lede">Choose a model, set a starting point and listen to both takes before changing a setting.</p>
+
+  <h2>Models</h2>
+  <p>Suno retired the earlier models on September 9, 2026. You can still play your old songs. A new cover or remaster uses v6.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Model</th><th>Use for</th><th>Access</th></tr>
+    <tr><td><code>v6</code></td><td>A specific sound you want to follow closely</td><td>Pro, Premier, Platinum</td></tr>
+    <tr><td><code>v6-wild</code></td><td>Trying less predictable arrangements</td><td>Pro, Premier, Platinum</td></tr>
+    <tr><td><code>v6-mini</code></td><td>Quick drafts and songs on Free</td><td>All plans</td></tr>
+  </table></div>
+  <p>All three can generate up to eight minutes in one pass. Check <a href="https://suno.com/pricing">your plan</a> if a control is missing.</p>
+
+  <h2>Creative sliders</h2>
+  <p>Weirdness runs from Safe to Chaos. Suno puts normal at 50%. Style Influence changes how closely the result follows your Styles text.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Goal</th><th>Weirdness</th><th>Style Influence</th><th>Variety</th></tr>
+    <tr><td>Follow a new brief closely</td><td>20-40%</td><td>80-95%</td><td>0</td></tr>
+    <tr><td>Try a few variations</td><td>35-50%</td><td>60-80%</td><td>Start at 0</td></tr>
+    <tr><td>Keep the style but experiment</td><td>50-70%</td><td>60-85%</td><td>Raise gradually</td></tr>
+    <tr><td>Leave the sound open</td><td>70-100%</td><td>20-60%</td><td>Try a higher setting</td></tr>
+  </table></div>
+  <p>These ranges are suggestions. Change one setting at a time. If lowering Weirdness makes a take fall apart, go back to the last setting that worked.</p>
+
+  <h2>Variety</h2>
+  <p>You’ll find Variety in the Advanced tab. Keep the number out of Styles and Lyrics.</p>
+  <p>Suno can <a href="https://help.suno.com/en/articles/13924481">rewrite your Styles prompt</a> when Variety is turned up. Set it to <strong>0</strong> to test your exact wording.</p>
+  <p>You’ll still hear different performances at 0. For a fair comparison, keep the model, source recording, personalization and other settings the same.</p>
+
+  <h2>Vocal Gender</h2>
+  <p>The <a href="https://help.suno.com/en/articles/10153473">Vocal Gender menu</a> offers Male and Female. You still choose a Voice separately. Describe register, texture and phrasing in Styles.</p>
+
+  <h2>Max Mode</h2>
+  <p>A standard run gives you two songs for 10 credits. Max Mode costs more. Try it when a long track loses vocal consistency or a cover drifts from the original. Check the price before you generate.</p>
+
+  <h2>Downloads and credits</h2>
+  <p>Generating a song spends credits. Downloading it uses a separate allowance. <a href="https://help.suno.com/en/articles/13926209">Suno counts the song once</a>, including stems, other file formats and repeat downloads. Failed transfers don’t count.</p>
+  <p>Monthly song downloads are <strong>20 on Pro, 60 on Premier and 120 on Platinum</strong>. Studio exports are exempt. Free has no monthly allowance. Check your account for <a href="https://help.suno.com/en/articles/13876865-how-do-downloads-work">trial downloads</a> before counting on one.</p>
+
+  <h2>Duration</h2>
+  <p>If you see a Duration control, use the range on your screen. Plan enough time for the final word and the last chord, then time the recording and trim it to fit.</p>
+
+  <h2>Personalization</h2>
+  <ul>
+    <li>With a <strong>Voice</strong> selected, describe how you want the singer to deliver the line.</li>
+    <li>Use a <strong>Custom Model</strong> trained on your own tracks to guide the sound. Try a take before relying on a model you trained before v6.</li>
+    <li>The <strong>My Taste</strong> wand suggests Styles text. Save the final wording if you want to compare takes.</li>
+  </ul>
+
+  <h2>Speech and Suno MCP</h2>
+  <p>Use <a href="https://suno.com/release-notes/introducing-speech-beta">Speech</a> for a spoken piece with a soundtrack. Try a bedtime story over soft piano or a team talk over stadium drums.</p>
+<pre><code>Speech: the words to be spoken, written for the ear
+Delivery: tone, pacing, mood, and setting
+Vocal Gender: only when you chose one
+Background Music: what plays under the voice
+Variety: left at the default unless you ask</code></pre>
+  <p>Keep stage directions in Delivery so the narrator reads only the script. For a song with one spoken verse, use the regular song fields.</p>
+  <p>To work with Suno from an assistant, open <a href="https://suno.com/mcp">Suno MCP</a>, sign in and approve the connection. The available tools depend on your setup. Generating a song uses your credits, so the skill asks first. Without a connection you still get the text to paste into Suno.</p>
+
+  <h2>Content filters</h2>
+  <p>Use an actual moderation error to diagnose a rejection. Suno lists well-known names, protected terms, derogatory language, and excessive profanity as possible triggers. A bland take alone does not prove a hidden filter.</p>
+  <h2>Audio Influence and uploads</h2>
+  <p><a href="https://suno.com/pricing">Upload limits</a> are eight minutes on Free and 30 minutes on paid plans. A longer upload doesn’t extend the eight-minute generation limit. If Audio Influence appears, keep the source clip fixed and listen for how closely the new take follows it.</p>
+  <p>For details, see Suno’s <a href="https://help.suno.com/en/articles/13924737">model guide</a>, <a href="https://help.suno.com/en/articles/13924801">v6 overview</a>, <a href="https://help.suno.com/en/articles/13924481">FAQ</a>, <a href="https://help.suno.com/en/articles/3161921">Exclude guide</a>, <a href="https://help.suno.com/en/articles/6141377">slider guide</a> and <a href="https://help.suno.com/en/articles/3198209">moderation guide</a>. We checked model access, uploads and downloads on December 12, 2026.</p>
+</section>
+
+<!-- Iteration -->
+<section class="page" data-page="iteration">
+  <h1>Studio &amp; iteration</h1>
+  <p class="lede">Keep the performance you like and fix the part that needs work.</p>
+
+  <h2>Choose an edit</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Tool</th><th>Use it when</th></tr>
+    <tr><td>Edit Lyrics</td><td>You want to change a word or line and keep the original take.</td></tr>
+    <tr><td>Extend</td><td>A take ends early or needs a new section.</td></tr>
+    <tr><td>Cover / Remix</td><td>You want to hear the melody in a different style.</td></tr>
+    <tr><td>Replace Section</td><td>You like everything except one section.</td></tr>
+    <tr><td>Crop</td><td>You need to trim the beginning or end.</td></tr>
+    <tr><td>Stems</td><td>You want to mix individual parts.</td></tr>
+    <tr><td>Remaster</td><td>You like the performance but want a different mix.</td></tr>
+  </table></div>
+
+  <h2>Change a lyric</h2>
+  <p>On the web, open the song’s three-dot menu and choose <a href="https://suno.com/release-notes/edit-lyrics">Edit Lyrics</a>. If the song is attached in Create, look under <strong>Remix/Edit</strong>. Suno saves a new version and keeps the original. Listen for changes in the vocal, melody and backing.</p>
+  <h2>Studio and stems</h2>
+  <p><a href="https://suno.com/pricing">Pro</a> includes Auto and Split from Mix. Premier and Platinum add Advanced Split and <a href="https://suno.com/blog/studio-2">Studio</a>, where you can use MIDI and automation.</p>
+  <p>In Studio, right-click a clip and open <a href="https://suno.com/release-notes/more-studio-updates-oct26">Clip Info</a> to see its lyrics, style tags and stem details. Save your original prompt separately so you can compare the wording.</p>
+  <p>Set Variety to 0 when testing a change to the prompt. Listen to both takes each time. You may hear different results even when you use the same words.</p>
+  <h2>Keep a take log</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Record</th><th>Why</th></tr>
+    <tr><td>Source clip, model, mode, selected Voice</td><td>Start both takes from the same material</td></tr>
+    <tr><td>Final prompt and settings</td><td>Catch changes from My Taste or Variety</td></tr>
+    <tr><td>One change</td><td>Know what you were testing</td></tr>
+    <tr><td>What you heard</td><td>Decide what to keep or try next</td></tr>
+  </table></div>
+  <p>For a guitar demo, ask two questions. Did the melody survive? Did the drums change the way you wanted? Compare those answers before spending credits on another run.</p>
+  <h2>When to try another take</h2>
+  <p>If the chorus works and one verse drags, edit the verse. If the whole song feels too polite, try a different groove or a rougher vocal. Stop when you like the take or the changes stop helping.</p>
+</section>
+
+<section class="page" data-page="harmony-melody">
+  <h1>Harmony &amp; melody</h1>
+  <p class="lede">Give a hook a recognizable shape and choose how the chords move beneath it. Use musical detail when it changes the song.</p>
+
+  <h2>Choose the motion</h2>
+  <p>Harmonic rhythm is how often the chords change. Hold a chord for two bars to leave room for a story. Change it every bar to add motion at the same tempo.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Goal</th><th>Musical choice</th><th>Prompt language</th></tr>
+    <tr><td>Grounded verse</td><td>Tonic pedal under moving voicings</td><td>Steady home-note bass beneath shifting upper chords</td></tr>
+    <tr><td>Firm arrival</td><td>Dominant-to-tonic cadence</td><td>Chorus resolves firmly onto the home chord</td></tr>
+    <tr><td>Unresolved refrain</td><td>Delay the return home</td><td>Refrain hangs open before the next verse</td></tr>
+    <tr><td>Lift without louder drums</td><td>Faster chord changes and a higher melodic contour</td><td>Chorus chords turn each bar beneath a higher sustained title phrase</td></tr>
+  </table></div>
+
+  <h2>Color with a purpose</h2>
+  <p>Dorian combines a minor third with a natural sixth. For a D-centered vamp, Dm-G can expose the B natural that gives that color. Mixolydian combines a major third with a lowered seventh. Neither mode guarantees a mood; rhythm, melody, register, and instrumentation shape the result.</p>
+  <p>Use chord names when numeral conventions could confuse the brief. C-G-Am-F and Am-F-C-G share a chord collection, but melody, bass emphasis, and cadences can establish different tonal centers. A loop alone does not prove the key.</p>
+
+  <h2>Make the hook recognizable</h2>
+  <ul>
+    <li>Repeat a short rhythmic cell, then vary the ending at a meaningful turn.</li>
+    <li>Give the title phrase a clear contour or a sustained note with room after it.</li>
+    <li>Align important syllables with accents; use pickups to let weaker syllables lead into them.</li>
+    <li>Reduce competing note changes when a phrase feels busy.</li>
+  </ul>
+  <p><strong>Range</strong> runs from the lowest note to the highest. <strong>Tessitura</strong> is where most of the part sits. A singer who can reach E4 may still tire if every phrase stays there.</p>
+
+  <h2>Worked prompt</h2>
+  <p>For a folk-rock chorus that lifts without getting louder, keep percussion restrained while the melody rises and chords change more often:</p>
+  <pre><code>folk rock, steady brushed backbeat, fingerpicked guitar;
+close conversational verses, chorus chords turn each bar
+beneath a higher sustained title phrase, restrained dynamics</code></pre>
+  <div class="callout"><p>Listen back for the notes, chords and key you asked for. If a part needs to follow an exact melody, try a recording or a MIDI reference in Studio.</p></div>
+  <p>Read the <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/harmony-and-melody.md">harmony and melody reference</a> for modal color, voice leading, and hook revision. Continue with <a href="#/rhythm-arrangement">rhythm and arrangement</a>.</p>
+</section>
+
+<section class="page" data-page="rhythm-arrangement">
+  <h1>Rhythm &amp; arrangement</h1>
+  <p class="lede">Describe the pulse, give each instrument a job, and choose what changes when a new section arrives.</p>
+
+  <h2>Tempo is only one decision</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Decision</th><th>Example</th><th>What it changes</th></tr>
+    <tr><td>Meter</td><td>6/8, two dotted-quarter beats per bar</td><td>How beats group</td></tr>
+    <tr><td>Subdivision</td><td>Straight sixteenths or swung eighths</td><td>Motion within the beat</td></tr>
+    <tr><td>Backbeat</td><td>Snare on beat 3 in 4/4</td><td>A half-time impression at the same BPM</td></tr>
+    <tr><td>Pocket</td><td>Relaxed phrasing behind the beat</td><td>Placement against the pulse, without slowing down</td></tr>
+    <tr><td>Density</td><td>Busy hats above sustained bass</td><td>Activity without changing tempo</td></tr>
+  </table></div>
+  <p>Count three quarter-note beats in 3/4. In 6/8, count two big beats per bar, each split into three eighth notes. With the dotted quarter at 72 BPM, eight bars take about 13.3 seconds (<code>8 × 2 × 60 / 72</code>). Check which beat you’re counting when you <a href="#/song-matrix">plan a cut</a>.</p>
+  <p>For a half-time electronic groove, <code>140 BPM, half-time backbeat, active sixteenth-note hats</code> separates tempo from feel. Faster hats do not automatically mean double-time.</p>
+
+  <h2>Give each part a role</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Role</th><th>Direction</th></tr>
+    <tr><td>Pulse</td><td>Kick and bass anchor the downbeat; shaker carries subdivisions</td></tr>
+    <tr><td>Harmony</td><td>Guitar or keys leave space around the singer</td></tr>
+    <tr><td>Hook</td><td>One lead instrument repeats an identifiable figure</td></tr>
+    <tr><td>Answer</td><td>Short fills occupy the gaps after vocal phrases</td></tr>
+    <tr><td>Texture</td><td>A pad or drone adds depth beneath the foreground</td></tr>
+  </table></div>
+  <p>If parts compete, separate their register, rhythm, articulation, or entrances before adding mix adjectives. Ask a lead guitar to answer vocal rests rather than solo continuously over every line.</p>
+
+  <h2>Contrast by section</h2>
+  <p>Try dropping everything except bass and voice for the bridge. Keep the bass figure from the verse so the song still feels familiar. Put the change in the bridge cue.</p>
+  <pre><code>ska punk, 164 BPM, clipped offbeat guitar upstrokes,
+walking bass, tight snare backbeat; brass answers vocal rests,
+gang responses on the chorus</code></pre>
+  <pre><code>slow soul in 6/8, dotted-quarter pulse at 64 BPM,
+triplet piano figures, restrained bass, brushes;
+lead vocal leaves space for short organ answers</code></pre>
+  <h2>Listen for the result</h2>
+  <p>Play the last few seconds of one section and the first few of the next. Do the downbeats line up? Listen for a hanging note or a tail of reverb that gets cut off. For a loop, try the same check from the end back to the start.</p>
+  <p>Read the <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/rhythm-and-arrangement.md">rhythm and arrangement reference</a>, or use <a href="#/production-direction">production direction</a> to expand a dense brief.</p>
+</section>
+
+<section class="page" data-page="production-direction">
+  <h1>Production direction</h1>
+  <p class="lede">Name what the musicians do and how the sections behave. Expand a compact Style line only when the arrangement needs it.</p>
+  <div class="callout"><p>These suggestions come from musicians’ experiments with prompts. Try one at a time and keep the changes you can hear.</p></div>
+  <h2>Describe activity</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Broad label</th><th>More useful direction</th></tr>
+    <tr><td>Horns</td><td>Short brass shots on offbeats, saxophone answering vocal lines</td></tr>
+    <tr><td>Banjo and fiddle</td><td>Rolling three-finger banjo, fiddle trading breaks with mandolin</td></tr>
+    <tr><td>Synths</td><td>Climbing arpeggiated lead over a sustained pad</td></tr>
+    <tr><td>Clear vocals</td><td>Close-mic lead vocal with short instrumental answers in its rests</td></tr>
+  </table></div>
+  <h2>A directed brief</h2>
+  <p>Use only the labels the song needs. Keep slider values in the Advanced tab, and negative direction in Excluded Styles.</p>
+  <pre><code>Genre: cumbia sonidera with dub bass weight and surf guitar.
+Vocals: conversational tenor, group responses on the hook.
+Drums: steady güira and timbale pattern, fills at transitions.
+Bass: round electric bass, long sustained roots.
+Other: tremolo guitar lead, spring reverb organ stabs.
+Arrangement: active percussion beneath each verse.
+Production: close-mic lead, clear instrument separation.
+Ending: complete the final lyric, short instrumental outro.</code></pre>
+  <h2>Troubleshooting</h2>
+  <p>If the singer sounds far away, try <code>close-mic lead vocal</code>. If the guitar and piano blur together, let the piano answer the guitar in the gaps.</p>
+  <p>If the final word gets clipped, add a short instrumental outro. The <code>[End]</code> tag asks Suno to finish the song. You may still need to trim the take.</p>
+  <p>Keep the exact prompt and settings for a useful take. See <a href="#/iteration">Studio and iteration</a> for comparisons and local edits, or read the <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/v6-production-direction.md">full production direction reference</a>.</p>
+</section>
+
+<section class="page" data-page="genre-writing">
+  <h1>Writing by genre</h1>
+  <p class="lede">A singer can fit a whole story into a folk verse. A house track might get eight bars out of a single word. Start with the way the music moves.</p>
+  <p>These five guides cover phrasing, repetition, hooks and structure.</p>
+  <h2>Pop, roots, soul, and groove</h2>
+  <p>Pop, synthpop, art pop, country, folk, Americana, bluegrass, blues, soul, R&amp;B, gospel, worship, funk, and disco.</p>
+  <p>In a country verse, decide who’s telling the story. In a blues verse, leave room for the guitar to answer. In a soul vamp, try a new lead line each time the backing singers repeat the same phrase.</p>
+  <p><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-pop-and-roots.md">Read the pop and roots writing guide</a>.</p>
+  <h2>Rap, rock, and heavy music</h2>
+  <p>Boom bap, trap, melodic rap, drill, grime, punk, indie rock, post-punk, shoegaze, grunge, metal, metalcore, and progressive forms.</p>
+  <p>Rap the verse over a beat and mark where you breathe. Try moving one rhyme ahead of the snare. For rock and metal, let the riff answer the vocal or carry the entire chorus.</p>
+  <p><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-rap-rock-and-heavy.md">Read the rap, rock, and heavy writing guide</a>.</p>
+  <h2>Electronic and experimental</h2>
+  <p>House, techno, trance, drum and bass, jungle, UK garage, dubstep, hyperpop, trip-hop, ambient, drone, and chiptune.</p>
+  <p>Start with a pattern you’d listen to for a full minute. Keep the kick steady and change just the hi-hat. Try adding a note to the bass line every eight bars.</p>
+  <p><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-electronic-and-experimental.md">Read the electronic writing guide</a>.</p>
+  <h2>Regional and diasporic traditions</h2>
+  <p>Reggae, dub, dancehall, soca, calypso, reggaeton, salsa, cumbia, bachata, merengue, bolero, Brazilian and Mexican directions, Afrobeats, Afrobeat, amapiano, highlife, and soukous.</p>
+  <p>Name the tradition, region and language you have in mind. For cumbia, pick a regional style and a recording you like. For a corrido, decide who tells the story and which event opens the first verse.</p>
+  <p><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-regional-and-diasporic.md">Read the regional and diasporic writing guide</a>.</p>
+  <h2>Jazz, stage, and screen songs</h2>
+  <p>Jazz standards, modal jazz, fusion, musical theater, chanson, cabaret, art song, J-pop/J-rock, Korean pop and ballad, South Asian film/pop, and Arabic pop.</p>
+  <p>In a jazz standard, bring the opening melody back after the bridge. For a stage song, try giving the singer a new tactic in each verse. A character who starts by asking for a favor might end up making a threat.</p>
+  <p><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-jazz-stage-and-screen.md">Read the jazz, stage, and screen writing guide</a>.</p>
+  <h2>If your genre is missing</h2>
+  <p>Start with a particular recording. Listen to the beat, where the singer comes in and what repeats. Check unfamiliar terms with musicians who know the tradition.</p>
+  <p>Browse the <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-songwriting.md">full genre list</a> or see <a href="#/style">how to describe the sound</a>.</p>
+</section>
+
+<!-- References -->
+<section class="page" data-page="references">
+  <h1>Reference index</h1>
+  <p class="lede">The assistant opens these guides as needed. You can read any of them directly.</p>
+  <div class="table-scroll"><table>
+    <tr><th>File</th><th>What it covers</th></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/templates.md"><code>templates.md</code></a></td><td>Complete reference routing index</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/compositional-approaches.md"><code>compositional-approaches.md</code></a></td><td>Choosing a form by what the listener should follow</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/experimental-composition.md"><code>experimental-composition.md</code></a></td><td>Stasis, processes, irregular time and abrupt cuts</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/creative-constraints.md"><code>creative-constraints.md</code></a></td><td>Ways to break a pattern without losing what works</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/form-aware-review.md"><code>form-aware-review.md</code></a></td><td>Listening checks for different kinds of music</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/output-templates.md"><code>output-templates.md</code></a></td><td>Complete output skeletons and quick invocation patterns</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/suno-v6-controls.md"><code>suno-v6-controls.md</code></a></td><td>Model choice, field mapping, sliders, Max Mode, Speech, Suno MCP, personalization, and official sources</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/v6-production-direction.md"><code>v6-production-direction.md</code></a></td><td>Community field notes: instrument activity, verse energy, production clauses, ending buffers</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/suno-meta-tags.md"><code>suno-meta-tags.md</code></a></td><td>In-lyric cues: solos, vocal delivery, hand-offs, ad-libs, endings</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/studio-and-iteration.md"><code>studio-and-iteration.md</code></a></td><td>Take logs, editing, stems, remaster, and Studio 2.0</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/song-matrix.md"><code>song-matrix.md</code></a></td><td>Section decisions, energy, hook contrast, prosody, and bar/time budgets</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/songwriting-craft.md"><code>songwriting-craft.md</code></a></td><td>Hooks, verses, rhyme, meter, POV, vivid detail</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/harmony-and-melody.md"><code>harmony-and-melody.md</code></a></td><td>Harmonic motion, modal color, hook contour, vocal range, and prompt translation</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/rhythm-and-arrangement.md"><code>rhythm-and-arrangement.md</code></a></td><td>Meter, subdivision, pocket, part roles, and section contrast</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/song-structure.md"><code>song-structure.md</code></a></td><td>Forms: pop, AABA, 12-bar, EDM, rap, cue arcs</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/rule-of-3.md"><code>rule-of-3.md</code></a></td><td>Statement, repetition, twist; memorability patterns</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/eighty-twenty.md"><code>eighty-twenty.md</code></a></td><td>Choosing which edit matters most</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/instrumental.md"><code>instrumental.md</code></a></td><td>Lofi, OST, game loops, ambient, trailer cues</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/suno-sounds.md"><code>suno-sounds.md</code></a></td><td>One-shot samples, loops, sound effects, ambience beds, and the Sounds screen fields</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/cover-art.md"><code>cover-art.md</code></a></td><td>Cover images and animated covers</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/screen-music.md"><code>screen-music.md</code></a></td><td>Anime OP/ED, TV themes, trailers, idents, edit lengths</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/multilingual.md"><code>multilingual.md</code></a></td><td>Non-English lyrics, adaptation, script, pronunciation</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/style-selection.md"><code>style-selection.md</code></a></td><td>Three ways to describe the same song and how to use an artist as a reference</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-songwriting.md"><code>genre-songwriting.md</code></a></td><td>Coverage and routing for genre-specific writing</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-pop-and-roots.md"><code>genre-pop-and-roots.md</code></a></td><td>Pop, roots, blues, soul, gospel, funk, and disco craft</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-rap-rock-and-heavy.md"><code>genre-rap-rock-and-heavy.md</code></a></td><td>Rap cadence, rock riffs, heavy and progressive forms</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-electronic-and-experimental.md"><code>genre-electronic-and-experimental.md</code></a></td><td>Dance, electronic, ambient, and experimental development</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-regional-and-diasporic.md"><code>genre-regional-and-diasporic.md</code></a></td><td>Regional rhythm, phrasing, song function, and distinctions</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-jazz-stage-and-screen.md"><code>genre-jazz-stage-and-screen.md</code></a></td><td>Jazz forms, dramatic songs, screen/pop and modal-system boundaries</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-palettes.md"><code>genre-palettes.md</code></a></td><td>Tempo, instrumentation and variations within a genre</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/genre-fusion.md"><code>genre-fusion.md</code></a></td><td>Fusion blends, mid-song switches, multi-genre versions</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/remix-and-style-match.md"><code>remix-and-style-match.md</code></a></td><td>Lyric remixes, style fingerprints, analysis mode</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/personas.md"><code>personas.md</code></a></td><td>Reusable artist spec files</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/albums.md"><code>albums.md</code></a></td><td>Album and EP spec files, cohesion rules, publishing an album on Suno</td></tr>
+    <tr><td><a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/evals.md"><code>evals.md</code></a></td><td>Smoke tests, trigger checks, output rubric</td></tr>
+  </table></div>
+</section>
+
+<section class="page" data-page="validation">
+  <h1>Validation</h1>
+  <p class="lede">Check the written package separately from the generated recording.</p>
+  <h2>Before generating</h2>
+  <ul>
+    <li>If you asked for just a plan or an edit, check that the reply sticks to it.</li>
+    <li>Make sure each field has a place on the screen you’re using.</li>
+    <li>Read the lyric out loud. Check for a rushed phrase or an awkward stress.</li>
+    <li>Check what carries the piece. For a singalong, try the hook without looking at the title. For a drone, check for unwanted changes.</li>
+    <li>Count the bars against the beat and leave time for the ending.</li>
+  </ul>
+  <h2>After generating</h2>
+  <p>Listen for the way the singer pronounces the hook, where the groove changes and whether the last word comes through. For a loop, play the end straight into the beginning.</p>
+  <h2>Songwriting and genre tests</h2>
+  <p>A <a href="https://github.com/regiellis/suno-songwriter-agent-skill/tree/main/evals/songwriting">structured 16-case benchmark</a> tests editing scope, narrative development, rap cadence, non-pop forms, genre identity, and mixed-style decisions. It uses self-contained briefs and synthetic original drafts, so it needs no real Suno recordings or before-and-after dataset.</p>
+  <p>The full benchmark still needs a fresh run and independent scoring. The examples below come from shorter reviews.</p>
+  <h2>Checks so far</h2>
+  <p>A second reader compared eight anonymous sketches set in an abandoned shopping mall. The reader found different structures across the set and noticed that three endings played with a missing sound or an interruption. Read the <a href="eval-results.md">sketches and review</a>. This exercise covered written plans only.</p>
+  <p>The December 12, 2026 self-review covers six hook and repetition prompts and one hookless verse. Ten sketches share a singer and setting. The review found no clear duplicates, but a forced rhyme and two confusing setups needed work. The record keeps the first drafts alongside the revisions.</p>
+  <p>On December 12 we also checked eight written answers on plans, downloads, editing, video and connections. The September 5 review covered eight earlier examples. These checks cover the text only. We haven’t tested automatic activation in a fresh session or generated audio for these examples.</p>
+  <p>Read the <a href="eval-results.md">evaluation record</a> and the <a href="https://github.com/regiellis/suno-songwriter-agent-skill/blob/main/references/evals.md">regression cases</a> for prompts and pass criteria.</p>
+</section>
+
+<!-- Changelog -->
+<section class="page" data-page="changelog">
+  <h1>Changelog</h1>
+  <p class="lede">What changed, most recent first.</p>
+
+  <h2>v1.3.0 (2026-12-13)</h2>
+  <p><a href="https://github.com/regiellis/suno-songwriter-agent-skill/releases/tag/v1.3.0">Release notes and download</a></p>
+  <p>Upgrading from v1.2.1? The main song fields stay the same. If your tools read the optional notes, change <code>Suno v5.5 Notes</code> to <code>Suno v6 Notes</code>.</p>
+  <p>The skill now <a href="#/choosing-a-form">chooses a form</a> before drafting. It can hold one sound, keep a repeated phrase intact or leave an ending open. Related tracks can share the same arrangement.</p>
+  <p>Revised the hook and lyric checks, added examples of repeated lines and forced rhymes, and updated the installation steps, Suno plans, downloads, Edit Lyrics, Visuals and MCP guidance.</p>
+  <p>Added five genre guides, more ways to vary songs in the same style and examples of how to combine styles. The new timing examples show how to fit a song to a short cut.</p>
+  <ul>
+    <li><strong>Retargeted</strong> the skill to Suno v6. Suno retired every pre-v6 model on September 9, 2026; guidance, the controls reference, and the output notes field were renamed accordingly.</li>
+    <li><strong>Added</strong> model selection for v6, v6-wild, and v6-mini, the Variety slider rule (set it to 0 whenever exact Style text matters), and Max Mode cost and timing.</li>
+    <li><strong>Added</strong> a production direction reference: community field notes on instrument activity, vocal character, verse energy, production clauses, and ending buffers.</li>
+    <li>Shortened the entry point and reference index; added the song matrix and take comparison workflow.</li>
+    <li>For music without voices, the guide now shows how to use Simple with Instrumental on and paste one paragraph.</li>
+    <li>Added official sources, Audio Influence guidance, and a Studio 2.0 route for precise musical work.</li>
+  </ul>
+  <h2>v1.2.1 (2026-07-31)</h2>
+  <ul>
+    <li><strong>Changed</strong>: prose quality pass across SKILL.md and all 21 references (dashes rewritten, taught tag syntax unified on plain hyphens, filler vocabulary replaced); added a voice spec. No behavioral changes.</li>
+  </ul>
+
+  <h2>v1.2.0 (2026-07-31)</h2>
+  <ul>
+    <li><strong>Added</strong> genre fusion: anchor + accent blends, mid-song genre switches, and multi-genre versions of one song, with smoke tests.</li>
+    <li><strong>Added</strong> a groove-narrative vocal mode for neo-soul, R&amp;B, and spoken-sung storytelling.</li>
+    <li><strong>Added</strong> release packaging (the install zip), per-app install instructions, this docs site, and the MIT license.</li>
+    <li><strong>Fixed</strong> the lyric quality gate: hook-first priorities, simpler choruses, singable line lengths.</li>
+    <li><strong>Fixed</strong> Instrumental Mode guidance to use only the fields Suno's instrumental flow exposes.</li>
+    <li><strong>Documented</strong> v5.5's Duration control (Auto, or Custom 0:10 to 6:00 in 5-second steps).</li>
+  </ul>
+
+  <h2>v1.1.0 (2026-05-12)</h2>
+  <ul><li>Added the cover art and animated covers reference.</li></ul>
+
+  <h2>v1.0.1</h2>
+  <ul><li>Shortened the SKILL.md description and dropped XML-style tokens for harness compatibility.</li></ul>
+
+  <h2>v1.0.0</h2>
+  <ul><li>First tagged release: core workflow, output contract, and the initial reference set.</li></ul>
+</section>
+
+<nav class="pager" aria-label="Adjacent guides"></nav>
+</main>
+</div>
+
+<script>
+const pages = [...document.querySelectorAll('.page')];
+const links = [...document.querySelectorAll('.nav-group a')];
+const sidebar = document.querySelector('#sidebar');
+const menu = document.querySelector('#menuBtn');
+const finder = document.querySelector('#finder');
+const search = finder.querySelector('input');
+const results = document.querySelector('#results');
+const main = document.querySelector('main');
+const pager = document.querySelector('.pager');
+const mobile = matchMedia('(max-width: 800px)');
+const chapters = links.map(link => {
+  const page = pages.find(p => '#/' + p.dataset.page === link.hash);
+  const category = link.closest('nav').querySelector('h3').textContent;
+  const title = link.textContent;
+  const text = page.textContent.replace(/\s+/g, ' ').trim();
+  if (page.dataset.page !== 'overview') {
+    const label = document.createElement('p');
+    label.className = 'eyebrow';
+    label.textContent = category;
+    page.prepend(label);
+  }
+  return {page, link, title, text};
+});
+
+function setMenu(open) {
+  sidebar.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+  document.querySelector('header').inert = open;
+  document.querySelector('.hero').inert = open;
+  main.inert = open;
+  document.querySelector('.skip').inert = open;
+  if (open) {
+    sidebar.querySelector('.active').scrollIntoView({block:'center'});
+    document.querySelector('#closeNav').focus({preventScroll:true});
+  }
+}
+menu.onclick = () => setMenu(true);
+document.querySelector('#closeNav').onclick = () => { setMenu(false); menu.focus(); };
+mobile.onchange = () => setMenu(false);
+
+function route() {
+  const index = Math.max(0, links.findIndex(link => link.hash === location.hash));
+  setMenu(false);
+  document.body.classList.toggle('home', index === 0);
+  chapters.forEach(({page,link}, i) => {
+    page.classList.toggle('visible', i === index);
+    link.classList.toggle('active', i === index);
+    if (i === index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  pager.replaceChildren();
+  for (const i of [index - 1, index + 1]) {
+    if (!chapters[i]) continue;
+    const link = document.createElement('a');
+    link.href = chapters[i].link.hash;
+    const prev = i < index;
+    const arrow = '<svg aria-hidden="true"><use href="#arrow"/></svg>';
+    const label = '<span><small>' + (prev ? 'Previous' : 'Next') + '</small>' + chapters[i].title + '</span>';
+    link.className = prev ? 'back' : 'forward';
+    link.innerHTML = prev ? arrow + label : label + arrow;
+    pager.append(link);
+  }
+  document.title = chapters[index].title + ' · Suno Songwriter';
+  window.scrollTo(0,0);
+  if (!mobile.matches) {
+    const current = links[index];
+    const y = current.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+    if (index === 0) sidebar.scrollTop = 0;
+    else if (y < 0 || y + current.offsetHeight > sidebar.clientHeight) sidebar.scrollTop += y - sidebar.clientHeight / 2;
+  }
+}
+window.addEventListener('hashchange', () => {
+  route();
+  if (!document.body.classList.contains('home')) main.focus({preventScroll:true});
+});
+document.querySelector('.skip').onclick = e => { e.preventDefault(); main.focus(); main.scrollIntoView(); };
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#/"]');
+  if (!link) return;
+  if (finder.open) finder.close();
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    route();
+    main.focus({preventScroll:true});
+  }
+});
+route();
+
+// Search the text already shipped with the site. Titles come first.
+function filterDocs() {
+  const q = search.value.trim().toLowerCase();
+  results.replaceChildren();
+  const matches = chapters.filter(c => (c.title + ' ' + c.text).toLowerCase().includes(q));
+  matches.sort((a,b) => Number(b.title.toLowerCase().includes(q)) - Number(a.title.toLowerCase().includes(q)));
+  for (const {link,title,text} of matches) {
+    const row = document.createElement('a');
+    row.href = link.hash;
+    row.textContent = title;
+    if (q) {
+      const sample = document.createElement('small');
+      const start = Math.max(0, text.toLowerCase().indexOf(q) - 40);
+      sample.textContent = (start ? '…' : '') + text.slice(start, start + 105) + (text.length > start + 105 ? '…' : '');
+      row.append(sample);
+    }
+    results.append(row);
+  }
+  if (!matches.length) results.innerHTML = '<p>No matches. Try a genre, control, or song section.</p>';
+  finder.scrollTop = 0;
+}
+search.oninput = filterDocs;
+document.querySelector('#find').onclick = () => {
+  search.value = '';
+  filterDocs();
+  finder.showModal();
+  search.focus();
+};
+if (!/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector('kbd').textContent = 'Ctrl K';
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sidebar.classList.contains('open')) document.querySelector('#closeNav').click();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    setMenu(false);
+    if (!finder.open) document.querySelector('#find').click();
+    else search.select();
+  }
+  if (!finder.open || !(e.target === search || results.contains(e.target))) return;
+  if (e.key === 'Enter' && e.target === search) {
+    e.preventDefault();
+    results.firstElementChild?.click();
+  }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const next = e.key === 'ArrowDown' ? e.target.nextElementSibling : e.target.previousElementSibling;
+    const target = e.target === search ? results.querySelector('a') : next || search;
+    target?.focus();
+    if (target && target !== search) target.scrollIntoView({block:'nearest'});
+  }
+});
+
+const options = document.querySelectorAll('.options button');
+options.forEach((button, i) => {
+  button.onclick = () => {
+    options.forEach((other,j) => other.setAttribute('aria-pressed',String(i === j)));
+    document.querySelectorAll('.examples pre').forEach((pre,j) => pre.hidden = i !== j);
+  };
+});
+document.querySelectorAll('pre code').forEach(code => {
+  const button = document.createElement('button');
+  button.className = 'copy';
+  button.innerHTML = '<svg aria-hidden="true"><use href="#copy"/></svg><span aria-live="polite">Copy</span>';
+  const label = button.lastChild;
+  let reset;
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      label.textContent = 'Copied';
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(code);
+      label.textContent = 'Selected';
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => label.textContent = 'Copy',1800);
+  };
+  code.before(button);
+});
+</script>
+</body>
+</html>
